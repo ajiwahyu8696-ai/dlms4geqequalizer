@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJI AUDIO LUMAJANG - DLMS HOREG PRO (Unlocked)</title>
+    <style>
+        :root {
+            --bg-main: #070a0e;
+            --bg-panel: #111418;
+            --bg-strip: #181d24;
+            --border-color: #262e38;
+            --text-color: #d1d7de;
+            --accent-blue: #00ecff;
+            --accent-pink: #ff007f;
+            --accent-green: #39ff14;
+            --led-red: #ff2200;
+            --led-orange: #ff9900;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Consolas', 'Courier New', Courier, monospace; }
+        body { background-color: var(--bg-main); color: var(--text-color); padding: 15px; }
+
+        .container { max-width: 1400px; margin: 0 auto; background: var(--bg-panel); border: 2px solid var(--border-color); border-radius: 6px; padding: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.8); }
+        
+        header { text-align: center; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px; }
+        header h1 { font-size: 2.4rem; letter-spacing: 5px; color: #fff; font-weight: 900; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        header p { font-size: 0.85rem; color: #58a6ff; margin-top: 5px; text-transform: uppercase; font-weight: bold; letter-spacing: 2px; }
+
+        .master-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 20px; }
+        @media (max-width: 768px) { .master-grid { grid-template-columns: 1fr; } }
+        
+        .panel-block { background: var(--bg-strip); padding: 15px; border-radius: 5px; border: 1px solid var(--border-color); position: relative; transition: all 0.3s ease; }
+        .player-controls { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        audio { width: 100%; margin-top: 5px; background: #070a0e; border-radius: 4px; border: 1px solid var(--border-color); }
+        
+        button { background: #262e38; border: 1px solid #3a4756; color: #fff; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #3a4756; border-color: var(--accent-blue); }
+        
+        .btn-mute { background: #1a080a; border: 1px solid var(--accent-pink); color: var(--accent-pink); padding: 4px 8px; font-size: 0.75rem; border-radius: 4px; font-weight: bold; }
+        .btn-mute.active { background: var(--led-red); color: #fff; border-color: var(--led-red); box-shadow: 0 0 8px var(--led-red); }
+        
+        .btn-lim-mute { background: #1a1105; border: 1px solid var(--led-orange); color: var(--led-orange); padding: 6px 10px; font-size: 0.75rem; border-radius: 4px; font-weight: bold; width: 100%; text-align: center; }
+        .btn-lim-mute.active { background: var(--led-orange); color: #000; border-color: var(--led-orange); box-shadow: 0 0 10px var(--led-orange); }
+
+        .btn-byp { background: #15110a; border: 1px solid #d4a373; color: #d4a373; padding: 4px 8px; font-size: 0.75rem; border-radius: 4px; font-weight: bold; }
+        .btn-byp.active { background: #b5853b; color: #fff; border-color: #d4a373; }
+
+        .btn-phase { background: #0f0a17; border: 1px solid #a370f7; color: #a370f7; padding: 4px 8px; font-size: 0.75rem; border-radius: 4px; font-weight: bold; }
+        .btn-phase.active { background: #6f2da8; color: #fff; border-color: #a370f7; box-shadow: 0 0 8px #6f2da8; }
+
+        .btn-echo { background: #071409; border: 1px solid var(--accent-green); color: var(--accent-green); padding: 4px 8px; font-size: 0.75rem; border-radius: 4px; font-weight: bold; }
+        .btn-echo.active { background: #1b4d22; color: var(--accent-green); border-color: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
+
+        .mode-container { display: flex; gap: 10px; margin-top: 10px; }
+        .btn-mode { flex: 1; text-align: center; font-size: 0.75rem; padding: 10px; border: 1px solid var(--border-color); background: #070a0e; color: #8b9bb4; font-weight: bold; }
+        .btn-mode.active[data-mode="lowcut"] { background: #ff4500; color: #fff; border-color: #ff4500; }
+        .btn-mode.active[data-mode="superbass"] { background: #1b4d22; color: var(--accent-green); border-color: var(--accent-green); }
+        .btn-mode.active[data-mode="off"] { background: #1f6feb; color: #fff; border-color: #58a6ff; }
+
+        .dlms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 950px) { .dlms-grid { grid-template-columns: 1fr; } }
+
+        .channel-card { background: var(--bg-strip); border: 2px solid var(--border-color); border-radius: 6px; padding: 18px; overflow: hidden; }
+        .ch-l { border-top: 4px solid var(--accent-blue); }
+        .ch-r { border-top: 4px solid var(--accent-pink); }
+
+        .channel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;}
+        .channel-title-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .channel-title { font-size: 1.1rem; font-weight: bold; color: #fff; letter-spacing: 1px; }
+        .channel-spec { font-size: 0.75rem; background: #070a0e; padding: 4px 8px; border-radius: 3px; color: #58a6ff; border: 1px solid var(--border-color); font-weight: bold; }
+
+        .vu-meter-rack { background: #040608; padding: 12px; border-radius: 4px; margin-bottom: 15px; border: 1px solid #1c232a; }
+        .vu-top-info { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px; color: #8b9bb4; font-weight: bold; }
+        
+        .digital-db-readout { font-weight: bold; color: var(--accent-green); font-size: 0.95rem; min-width: 65px; display: inline-block; text-align: right; }
+        .digital-db-readout.clip { color: var(--led-red); font-weight: 900; }
+        
+        .clip-led-indicator { width: 10px; height: 10px; border-radius: 50%; background: #161b22; box-shadow: inset 0 0 3px rgba(0,0,0,0.8); transition: background 0.5s ease-out, box-shadow 0.5s ease-out; }
+        .clip-led-indicator.active { background: var(--led-red); box-shadow: 0 0 8px var(--led-red), inset 0 0 2px rgba(255,255,255,0.8); transition: background 0.05s ease-in, box-shadow 0.05s ease-in; }
+
+        .vu-bar { height: 14px; background: #0b0e12; border-radius: 2px; display: flex; gap: 2px; padding: 2px; overflow: hidden; }
+        .led { flex: 1; background: #161b22; }
+        .led.green.active { background: #00ff66; box-shadow: 0 0 4px #00ff66; }
+        .led.yellow.active { background: #ffcc00; box-shadow: 0 0 4px #ffcc00; }
+        .led.red.active { background: var(--led-red); box-shadow: 0 0 6px var(--led-red); }
+        .vu-scale { display: flex; justify-content: space-between; font-size: 0.65rem; color: #4f5b66; margin-top: 4px; padding: 0 2px; font-weight: bold; }
+
+        .control-row { display: grid; grid-template-columns: 110px 1fr 70px; align-items: center; margin-bottom: 10px; gap: 10px; position: relative; }
+        .control-row.with-mute { grid-template-columns: 110px 1fr 50px 50px 85px; }
+        @media (max-width: 600px) {
+            .control-row { grid-template-columns: 1fr; gap: 5px; }
+            .control-row.with-mute { grid-template-columns: 1fr 1fr 1fr; }
+            .control-row.with-mute > label { grid-column: span 3; }
+            .control-row.with-mute > input[type="range"] { grid-column: span 3; }
+        }
+
+        label { font-size: 0.8rem; color: #8b9bb4; text-transform: uppercase; font-weight: bold; }
+        select { background: #070a0e; border: 1px solid var(--border-color); color: #fff; padding: 5px; border-radius: 3px; font-size: 0.75rem; font-weight: bold; width: 100%; }
+        
+        input[type="range"] { -webkit-appearance: none; height: 6px; background: #070a0e; border-radius: 3px; outline: none; border: 1px solid #1c232a; width: 100%; }
+        .ch-l input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 2px; background: var(--accent-blue); cursor: pointer; box-shadow: 0 0 6px var(--accent-blue); border: none; }
+        .ch-r input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 2px; background: var(--accent-pink); cursor: pointer; box-shadow: 0 0 6px var(--accent-pink); border: none; }
+        .echo-block input[type="range"]::-webkit-slider-thumb { background: var(--accent-green) !important; box-shadow: 0 0 6px var(--accent-green) !important; }
+        .val-disp { text-align: right; font-size: 0.85rem; font-weight: bold; color: #fff; }
+        @media (max-width: 600px) { .val-disp { text-align: left; } }
+
+        .freq-input-box { width: 100%; background: #040608; border: 1px solid #3a4756; color: #fff; text-align: right; padding: 3px 5px; font-size: 0.8rem; font-weight: bold; border-radius: 3px; }
+        .freq-input-box:focus { border-color: var(--accent-green); outline: none; box-shadow: 0 0 5px rgba(57, 255, 20, 0.4); }
+        .freq-input-box::-webkit-inner-spin-button, .freq-input-box::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .freq-input-box { -moz-appearance: textfield; }
+
+        .eq-container { background: #070a0e; padding: 12px; border-radius: 4px; border: 1px solid var(--border-color); margin-top: 15px; width: 100%; box-sizing: border-box; }
+        .eq-header-block { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; flex-wrap: wrap; gap: 10px; }
+        .eq-title { font-size: 0.75rem; color: #8b9bb4; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; }
+        
+        .eq-wrapper { display: flex; gap: 5px; position: relative; height: 200px; padding-top: 5px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--accent-green) #070a0e; }
+        .eq-wrapper::-webkit-scrollbar { height: 5px; }
+        .eq-wrapper::-webkit-scrollbar-thumb { background: var(--accent-green); border-radius: 3px; }
+        .eq-sliders { display: flex; justify-content: space-between; height: 150px; flex: 1; gap: 4px; min-width: 550px; }
+        .eq-ch { display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 32px; position: relative; height: 100%; transition: all 0.3s ease; }
+        .eq-ch input[type="range"] { -webkit-appearance: slider-vertical; writing-mode: vertical-lr; direction: rtl; width: 12px; height: 100%; background: #161b22; cursor: ns-resize; margin: 4px 0; }
+        .eq-ch .eq-freq-lbl { font-size: 0.55rem; color: #8b9bb4; transform: rotate(-40deg); display: inline-block; white-space: nowrap; font-weight: bold; margin-top: 12px; }
+        .eq-ch .eq-rt-val { font-size: 0.55rem; color: var(--accent-green); font-weight: bold; display: block; height: 12px; text-align: center; line-height: 12px; }
+
+        .peq-input-wrap { display: flex; flex-direction: column; gap: 2px; width: 100%; background: #0b0e12; padding: 6px; border: 1px solid #21262d; border-radius: 4px; margin-top: 8px; }
+        .peq-row-layout { display: flex; justify-content: space-between; gap: 5px; align-items: center; flex-wrap: wrap; }
+        .peq-title-sub { font-size: 0.65rem; color: var(--accent-blue); font-weight: bold; margin-bottom: 2px; }
+        .peq-field-item { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 60px; }
+        .peq-field-item label { font-size: 0.55rem; color: #6e7681; }
+        .peq-box-val { background: #040608; border: 1px solid #3a4756; color: #fff; font-size: 0.7rem; font-weight: bold; text-align: center; padding: 2px; border-radius: 3px; width: 100%; }
+
+        .peq-graph-canvas { width: 100%; height: 150px; background: #040608; border: 1px solid var(--border-color); border-radius: 4px; display: block; margin-bottom: 8px; }
+
+        .delay-highlight { border: 1px solid rgba(255, 0, 127, 0.3) !important; background: #1a0d15 !important; }
+        .filter-highlight { border: 1px solid rgba(0, 236, 255, 0.2) !important; background: #0a141c !important; }
+        .gradient-highlight { border: 2px solid #2e3b2f !important; background: #0c120e !important; }
+        .limiter-horeg-panel { border: 1px solid rgba(255, 153, 0, 0.3) !important; background: #16120c !important; margin-top: 12px; padding: 12px; border-radius: 4px; }
+
+        .preset-container { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; border-top: 1px solid var(--border-color); padding-top: 12px; }
+        .preset-actions { display: flex; gap: 5px; flex-wrap: wrap;}
+        .btn-preset-save { background: #1b4d22; border: 1px solid var(--accent-green); color: #fff; font-size: 0.75rem; padding: 6px 10px; flex: 1; font-weight: bold; }
+        .btn-preset-delete { background: #4d1b1b; border: 1px solid var(--led-red); color: #fff; font-size: 0.75rem; padding: 6px 10px; font-weight: bold; }
+        .preset-select-wrapper { display: flex; flex-direction: column; gap: 4px; }
+        .preset-select-wrapper label { font-size: 0.65rem; color: var(--accent-blue); }
+        .select-preset-local { width: 100%; background: #070a0e; border: 1px solid var(--accent-blue); color: #fff; padding: 6px; font-size: 0.75rem; border-radius: 4px; font-weight: bold; }
+
+        .license-box { background: #070a0e; border: 1px solid var(--accent-green); border-radius: 4px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+        
+        .license-countdown { 
+            font-size: 1rem; 
+            color: #8b9bb4; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            text-align: center; 
+            padding: 10px; 
+            min-height: 12px;
+            background: #040608;
+            border: 1px solid #1c232a;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        .license-countdown.active-glow {
+            color: var(--accent-green);
+            text-shadow: 0 0 5px rgba(57, 255, 20, 0.8), 0 0 10px rgba(57, 255, 20, 0.4);
+            border-color: var(--accent-green);
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.15) inset;
+        }
+
+        .audio-init-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.9); z-index: 9999; display: flex; 
+            justify-content: center; align-items: center; flex-direction: column; gap: 20px;
+        }
+        .btn-init-audio {
+            background: var(--accent-blue); color: #000; padding: 15px 30px; 
+            font-size: 1.2rem; font-weight: 900; border: none; border-radius: 8px; 
+            cursor: pointer; box-shadow: 0 0 20px rgba(0, 236, 255, 0.5);
+        }
+
+        .mic-panel {
+            margin-top: 15px; 
+            padding: 12px; 
+            background: #061114; 
+            border: 1px solid var(--accent-blue); 
+            border-radius: 4px;
+            box-shadow: inset 0 0 10px rgba(0, 236, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+<div id="init-audio-overlay" class="audio-init-overlay">
+    <h2 style="color: var(--accent-blue); letter-spacing: 2px;">DLMS ENGINE STANDBY</h2>
+    <p style="color: #8b9bb4; text-align:center; max-width:400px; font-size: 0.9rem;">Sistem membutuhkan interaksi pertama untuk menyalakan Core Audio Engine.</p>
+    <button id="btn-start-engine" class="btn-init-audio">POWER ON / START ENGINE</button>
+</div>
+
+<div class="container" id="main-app" style="filter: blur(5px); pointer-events: none; transition: filter 0.5s ease;">
+    <header>
+        <h1>AJI AUDIO LUMAJANG</h1>
+        <p>Digital Loudspeaker Management System Matrix • Core Engine Horeg 4BAND PEQ & 31BAND GEQ (UNLOCKED)</p>
+    </header>
+
+    <div class="master-grid">
+        <div class="panel-block">
+            <div class="license-box">
+                <div class="license-countdown active-glow">🚀 PRO AUDIO ENGINE UNLOCKED</div>
+            </div>
+
+            <label style="font-weight: bold; color: #fff;">AUDIO & VIDEO TRACK INPUT MANAGEMENT</label>
+            <div class="player-controls">
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <input type="file" id="audio-file" accept="audio/*,video/*,.mp3,.webm,.opus,.ogg,.wav,.flac,.m4a,.aac,.mp4,.mkv,.avi,.mov,.3gp" style="flex: 1;">
+                    <button id="btn-loop" style="background: var(--accent-green); color: #000; padding: 4px 10px; border-radius: 4px; font-weight: bold; border: none; font-size: 0.75rem; cursor: pointer;">LOOP: ON</button>
+                </div>
+                <audio id="audio-player" controls loop></audio>
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <label style="font-size: 0.75rem; color: #8b9bb4; font-weight: bold;">SUB BASS DSP MODE ENGINE:</label>
+                <div class="mode-container">
+                    <button class="btn-mode" data-mode="lowcut">LOW CUT (40Hz)</button>
+                    <button class="btn-mode" data-mode="superbass">SUPER BASS</button>
+                    <button class="btn-mode active" data-mode="off">OFF (FLAT)</button>
+                </div>
+            </div>
+
+            <div class="mic-panel">
+                <label style="font-weight: bold; color: var(--accent-blue); font-size: 0.8rem;">🎙️ EXTERNAL MIC / LINE IN (HP 2)</label>
+                <div style="display: flex; gap: 10px; align-items: center; margin-top: 8px;">
+                    <button id="btn-mic-toggle" style="background: #262e38; color: #fff; padding: 6px 12px; border: 1px solid var(--accent-blue); font-weight: bold; cursor: pointer; flex: 1;">MIC: OFF</button>
+                    <div style="flex: 2; display: flex; align-items: center; gap: 8px;">
+                        <label style="font-size: 0.7rem; color: #8b9bb4; margin:0;">Vol</label>
+                        <input type="range" id="mic-gain" min="0" max="2" step="0.05" value="1" style="width: 100%; accent-color: var(--accent-blue);">
+                    </div>
+                </div>
+                <div id="mic-status" style="font-size: 0.7rem; color: #8b9bb4; margin-top: 8px; text-align: center;">Tekan MIC: OFF untuk menghubungkan Line In</div>
+            </div>
+        </div>
+        
+        <div>
+            <div id="panel-generator-group" class="panel-block gradient-highlight">
+                <label style="font-weight: bold; color: var(--accent-green);">INTERNAL TEST TONE GEN</label>
+                <div style="display: flex; gap: 5px; margin-top: 8px;">
+                    <select id="gen-type" style="flex: 1; background: #070a0e; border: 1px solid var(--border-color); color: var(--accent-green); font-weight: bold;">
+                        <option value="off">GENERATOR: OFF</option>
+                        <option value="pink">PINK NOISE (PRO)</option>
+                        <option value="sine">SINE WAVE (TUNE)</option>
+                    </select>
+                </div>
+                <div class="control-row" id="sine-freq-row" style="margin-top: 8px; display: none;">
+                    <label style="font-size: 0.7rem; color: var(--accent-green);">Sine Freq</label>
+                    <input type="range" id="gen-sine-freq" min="20" max="1000" step="1" value="50" style="width:100%;">
+                    <span class="val-disp" id="gen-sine-disp" style="color: var(--accent-green);">50 Hz</span>
+                </div>
+                <div class="control-row" style="margin-top: 8px;">
+                    <label>Master Gain</label>
+                    <input type="range" id="master-gain" min="-60" max="6" step="0.5" value="0">
+                    <span class="val-disp" id="master-gain-disp">0.0 dB</span>
+                </div>
+
+                <div class="preset-container">
+                    <div class="preset-select-wrapper">
+                        <label>LOAD PRESET (INTERNAL MEMORY DEVICE):</label>
+                        <select id="select-local-preset" class="select-preset-local">
+                            <option value="">-- Pilih / Muat Preset --</option>
+                        </select>
+                    </div>
+                    <div class="preset-actions">
+                        <button class="btn-preset-save" id="btn-save-preset">SAVE NEW PRESET</button>
+                        <button class="btn-preset-delete" id="btn-delete-preset" title="Hapus preset terpilih">HAPUS</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dlms-grid">
+        <div class="channel-card ch-l">
+            <div class="channel-header">
+                <div class="channel-title-group">
+                    <div class="channel-title" style="color: var(--accent-blue);">INPUT CH 1 (L)</div>
+                    <button class="btn-mute" id="mute-ch-l">MUTE</button>
+                    <button class="btn-phase" id="phase-ch-l">Ø 180°</button>
+                </div>
+                <div class="channel-spec">SUB / LOW ENGINE</div>
+            </div>
+            <div class="vu-meter-rack">
+                <div class="vu-top-info">
+                    <span>OUTPUT LEVEL METER</span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="digital-db-readout" id="db-txt-l">-inf dB</span>
+                        <div id="clip-led-l" class="clip-led-indicator"></div>
+                    </div>
+                </div>
+                <div class="vu-bar" id="vu-l"></div>
+                <div class="vu-scale"><span>-40</span><span>-24</span><span>-12</span><span>-6</span><span>-3</span><span>0</span><span>+3</span><span>CLIP</span></div>
+            </div>
+            <div class="control-row"><label>Fader Gain</label><input type="range" id="gain-l" min="-40" max="12" step="0.5" value="0"><span class="val-disp" id="gain-disp-l">0.0 dB</span></div>
+            
+            <div class="control-row class-crossover-row panel-block filter-highlight with-mute">
+                <label style="color: var(--accent-blue); font-weight: bold;">HPF FREQ</label>
+                <input type="range" id="hpf-l" min="20" max="150" step="1" value="32">
+                <button class="btn-byp" id="byp-hpf-l">BYP</button>
+                <button class="btn-mute" id="mute-hpf-l">MUTE</button>
+                <div><input type="number" id="hpf-input-l" class="freq-input-box" min="20" max="150" value="32"></div>
+            </div>
+            <div class="control-row class-crossover-row panel-block filter-highlight with-mute">
+                <label style="color: #ffb3d9; font-weight: bold;">LPF FREQ</label>
+                <input type="range" id="lpf-l" min="50" max="400" step="1" value="110">
+                <button class="btn-byp" id="byp-lpf-l">BYP</button>
+                <button class="btn-mute" id="mute-lpf-l">MUTE</button>
+                <div><input type="number" id="lpf-input-l" class="freq-input-box" min="50" max="400" value="110"></div>
+            </div>
+            
+            <div class="control-row">
+                <label>X-Over Type</label>
+                <select id="slope-l">
+                    <option value="lr12">Linkwitz-Riley 12dB</option>
+                    <option value="lr24" selected>Linkwitz-Riley 24dB</option>
+                    <option value="lr48">Linkwitz-Riley 48dB</option>
+                    <option value="bw12">Butterworth 12dB</option>
+                    <option value="bw24">Butterworth 24dB</option>
+                    <option value="bw48">Butterworth 48dB</option>
+                </select>
+                <span></span>
+            </div>
+            
+            <div>
+                <div id="panel-limiter-l" class="panel-block limiter-horeg-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label style="color: var(--led-orange); font-weight: bold;">🔒 LIMITER SETTING (CH 1)</label>
+                        <div style="width: 120px;"><button class="btn-lim-mute" id="lim-mute-l">LIMIT BYPASS</button></div>
+                    </div>
+
+                    <div class="vu-meter-rack" style="margin-bottom: 12px; padding: 6px; background: #060402; border: 1px solid #36220b;">
+                        <div class="vu-top-info" style="font-size: 0.65rem; color: var(--led-orange); margin-bottom: 4px;">
+                            <span>LIMITER GR METER</span>
+                            <span id="gr-txt-l" style="font-weight: bold;">0.0 dB</span>
+                        </div>
+                        <div class="vu-bar" id="vu-gr-l" style="height: 8px; flex-direction: row-reverse; gap: 3px;"></div>
+                    </div>
+                    
+                    <div class="control-row"><label>Threshold</label><input type="range" id="lim-thold-l" min="-20" max="0" step="0.5" value="-1.0"><span class="val-disp" id="lim-thold-disp-l">-1.0 dB</span></div>
+                    <div class="control-row"><label>Attack</label><input type="range" id="lim-atk-l" min="1" max="100" step="1" value="30"><span class="val-disp" id="lim-atk-disp-l">30 ms</span></div>
+                    <div class="control-row"><label>Release</label><input type="range" id="lim-rel-l" min="50" max="1000" step="10" value="500"><span class="val-disp" id="lim-rel-disp-l">500 ms</span></div>
+                    <div class="control-row"><label>Ratio</label><input type="range" id="lim-ratio-l" min="1" max="20" step="0.5" value="20"><span class="val-disp" id="lim-ratio-disp-l">20.0 : 1</span></div>
+                </div>
+            </div>
+
+            <!-- BAGIAN 4-BAND PEQ CH L -->
+            <div class="eq-container">
+                <div class="eq-header-block">
+                    <div class="eq-title">4-Band Parametric EQ (PEQ Matrix L)</div>
+                    <div style="display: flex; gap: 5px;">
+                        <button class="btn-byp" id="reset-eq-l" style="font-size: 0.75rem; padding: 4px 8px;">RESET PEQ</button>
+                        <button class="btn-mute" id="mute-eq-l">BYPASS PEQ</button>
+                    </div>
+                </div>
+                <div id="canvas-container-l" style="width: 100%;">
+                    <canvas id="peq-graph-l" class="peq-graph-canvas"></canvas>
+                </div>
+                <div id="peq-sliders-l" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+
+            <!-- BAGIAN BARU: 31-BAND GEQ CH L -->
+            <div class="eq-container">
+                <div class="eq-header-block">
+                    <div class="eq-title">31-Band Graphic EQ (GEQ Matrix L)</div>
+                    <div style="display: flex; gap: 5px;">
+                        <button class="btn-byp" id="reset-geq-l" style="font-size: 0.75rem; padding: 4px 8px;">RESET GEQ</button>
+                        <button class="btn-mute" id="mute-geq-l">BYPASS GEQ</button>
+                    </div>
+                </div>
+                <div class="eq-wrapper">
+                    <div class="eq-sliders" id="geq-sliders-l" style="min-width: 1100px;"></div>
+                </div>
+            </div>
+            <!-- AKHIR BAGIAN BARU -->
+
+        </div>
+
+        <div class="channel-card ch-r">
+            <div class="channel-header">
+                <div class="channel-title-group">
+                    <div class="channel-title" style="color: var(--accent-pink);">INPUT CH 2 (R)</div>
+                    <button class="btn-mute" id="mute-ch-r">MUTE</button>
+                    <button class="btn-phase" id="phase-ch-r">Ø 180°</button>
+                </div>
+                <div class="channel-spec">MID / HIGH ENGINE</div>
+            </div>
+            <div class="vu-meter-rack">
+                <div class="vu-top-info">
+                    <span>OUTPUT LEVEL METER</span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="digital-db-readout" id="db-txt-r">-inf dB</span>
+                        <div id="clip-led-r" class="clip-led-indicator"></div>
+                    </div>
+                </div>
+                <div class="vu-bar" id="vu-r"></div>
+                <div class="vu-scale"><span>-40</span><span>-24</span><span>-12</span><span>-6</span><span>-3</span><span>0</span><span>+3</span><span>CLIP</span></div>
+            </div>
+            <div class="control-row"><label>Fader Gain</label><input type="range" id="gain-r" min="-40" max="12" step="0.5" value="0"><span class="val-disp" id="gain-disp-r">0.0 dB</span></div>
+            
+            <div class="control-row panel-block delay-highlight"><label style="color: var(--accent-pink); font-weight: bold;">TIME DELAY</label><input type="range" id="delay-r" min="0" max="50" step="0.1" value="0"><span class="val-disp" id="delay-disp-r" style="color: var(--accent-pink);">0.0 ms</span></div>
+            
+            <div class="control-row panel-block echo-block" style="border: 1px solid rgba(57, 255, 20, 0.3); background: #0c140f; gap:5px;">
+                <label style="color: var(--accent-green); font-weight: bold; font-size:0.75rem;">Echo Fback</label>
+                <input type="range" id="echo-feedback-r" min="0" max="85" step="1" value="40">
+                <button class="btn-echo" id="btn-echo-toggle-r" style="padding: 2px 4px; font-size: 0.65rem;">ON/OFF</button>
+                <span class="val-disp" id="echo-disp-r" style="color: var(--accent-green); font-size:0.75rem;">40 %</span>
+            </div>
+            <div class="control-row panel-block echo-block" style="border: 1px solid rgba(57, 255, 20, 0.2); background: #080d0a; margin-top:-5px;">
+                <label style="color: #a3ff94; font-size:0.75rem;">Echo Wet</label>
+                <input type="range" id="echo-wet-r" min="0" max="100" step="1" value="50">
+                <span class="val-disp" id="echo-wet-disp" style="color: #a3ff94; font-size:0.75rem;">50 %</span>
+            </div>
+
+            <div class="control-row class-crossover-row panel-block filter-highlight with-mute">
+                <label style="color: var(--accent-blue); font-weight: bold;">HPF FREQ</label>
+                <input type="range" id="hpf-r" min="80" max="8000" step="1" value="120">
+                <button class="btn-byp" id="byp-hpf-r">BYP</button>
+                <button class="btn-mute" id="mute-hpf-r">MUTE</button>
+                <div><input type="number" id="hpf-input-r" class="freq-input-box" min="80" max="8000" value="120"></div>
+            </div>
+            <div class="control-row class-crossover-row panel-block filter-highlight with-mute">
+                <label style="color: #ffb3d9; font-weight: bold;">LPF FREQ</label>
+                <input type="range" id="lpf-r" min="3000" max="20000" step="1" value="16500">
+                <button class="btn-byp" id="byp-lpf-r">BYP</button>
+                <button class="btn-mute" id="mute-lpf-r">MUTE</button>
+                <div><input type="number" id="lpf-input-r" class="freq-input-box" min="3000" max="20000" value="16500"></div>
+            </div>
+            
+            <div class="control-row">
+                <label>X-Over Type</label>
+                <select id="slope-r">
+                    <option value="lr12">Linkwitz-Riley 12dB</option>
+                    <option value="lr24" selected>Linkwitz-Riley 24dB</option>
+                    <option value="lr48">Linkwitz-Riley 48dB</option>
+                    <option value="bw12">Butterworth 12dB</option>
+                    <option value="bw24">Butterworth 24dB</option>
+                    <option value="bw48">Butterworth 48dB</option>
+                </select>
+                <span></span>
+            </div>
+            
+            <div>
+                <div id="panel-limiter-r" class="panel-block limiter-horeg-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label style="color: var(--led-orange); font-weight: bold;">🔒 LIMITER SETTING (CH 2)</label>
+                        <div style="width: 120px;"><button class="btn-lim-mute" id="lim-mute-r">LIMIT BYPASS</button></div>
+                    </div>
+
+                    <div class="vu-meter-rack" style="margin-bottom: 12px; padding: 6px; background: #060402; border: 1px solid #36220b;">
+                        <div class="vu-top-info" style="font-size: 0.65rem; color: var(--led-orange); margin-bottom: 4px;">
+                            <span>LIMITER GR METER</span>
+                            <span id="gr-txt-r" style="font-weight: bold;">0.0 dB</span>
+                        </div>
+                        <div class="vu-bar" id="vu-gr-r" style="height: 8px; flex-direction: row-reverse; gap: 3px;"></div>
+                    </div>
+
+                    <div class="control-row"><label>Threshold</label><input type="range" id="lim-thold-r" min="-20" max="0" step="0.5" value="-3.0"><span class="val-disp" id="lim-thold-disp-r">-3.0 dB</span></div>
+                    <div class="control-row"><label>Attack</label><input type="range" id="lim-atk-r" min="1" max="100" step="1" value="3"><span class="val-disp" id="lim-atk-disp-r">3 ms</span></div>
+                    <div class="control-row"><label>Release</label><input type="range" id="lim-rel-r" min="60" max="1000" step="10" value="60"><span class="val-disp" id="lim-rel-disp-r">60 ms</span></div>
+                    <div class="control-row"><label>Ratio</label><input type="range" id="lim-ratio-r" min="1" max="20" step="0.5" value="20"><span class="val-disp" id="lim-ratio-disp-r">20.0 : 1</span></div>
+                </div>
+            </div>
+
+            <div class="eq-container">
+                <div class="eq-header-block">
+                    <div class="eq-title">15-Band High-Freq GEQ Matrix R</div>
+                    <div style="display: flex; gap: 5px;">
+                        <button class="btn-byp" id="reset-eq-r" style="font-size: 0.75rem; padding: 4px 8px;">RESET GEQ</button>
+                        <button class="btn-mute" id="mute-eq-r">BYPASS GEQ</button>
+                    </div>
+                </div>
+                <div class="eq-wrapper">
+                    <div class="eq-sliders" id="eq-sliders-r"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    let micStream = null;
+    let micSourceNode = null;
+    let micGainNode = null;
+    let micEnabled = false;
+
+    const peqDefaultsL = [
+        { f: 25, g: 0, q: 2.0 },
+        { f: 45, g: 0, q: 2.0 },
+        { f: 65, g: 0, q: 2.5 },
+        { f: 90, g: 0, q: 2.0 }
+    ];
+
+    const geqFreqsL = [20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, '1k', '1.25k', '1.6k', '2k', '2.5k', '3.15k', '4k', '5k', '6.3k', '8k', '10k', '12.5k', '16k', '20k'];
+    const eqFreqsR = [630, 800, '1k', '1.25k', '1.6k', '2k', '2.5k', '3.15k', '4k', '5k', '6.3k', '8k', '10k', '12.5k', '16k'];
+    
+    let currentMode = "off";
+
+    const muteState = {
+        l: { ch: false, hpfByp: false, hpfMute: false, lpfByp: false, lpfMute: false, eq: false, geq: false, phase: false, limMute: false },
+        r: { ch: false, hpfByp: false, hpfMute: false, lpfByp: false, lpfMute: false, eq: false, phase: false, echo: false, limMute: false }
+    };
+
+    let audioCtx = null, audioSource = null, masterGainNode = null, nodeL = null, nodeR = null;
+    let internalGenNode = null; 
+    let globalRenderReqId = null;
+    const clipTimers = {}; 
+
+    const calculateGain = (db) => Math.pow(10, db / 20);
+
+    function buildInterfaceAwal() {
+        const vuBarL = document.getElementById('vu-l');
+        vuBarL.innerHTML = ''; 
+        for(let i=0; i<30; i++) {
+            const led = document.createElement('div'); led.classList.add('led');
+            if(i < 18) led.classList.add('green'); else if(i < 25) led.classList.add('yellow'); else led.classList.add('red');
+            vuBarL.appendChild(led);
+        }
+
+        const eqContainerL = document.getElementById('peq-sliders-l');
+        eqContainerL.innerHTML = '';
+        peqDefaultsL.forEach((band, idx) => {
+            const div = document.createElement('div');
+            div.className = 'peq-input-wrap';
+            div.id = `peq-block-l-${idx}`;
+            div.innerHTML = `
+                <div class="peq-title-sub">PARAMETRIC EQ MATRIX (PEQ ${idx + 1})</div>
+                <div class="peq-row-layout">
+                    <div class="peq-field-item">
+                        <label>Freq (Hz)</label>
+                        <input type="number" id="peq-f-l-${idx}" class="freq-input-box peq-listener" value="${band.f}">
+                    </div>
+                    <div class="peq-field-item" style="flex: 2;">
+                        <label>Gain Level</label>
+                        <input type="range" id="peq-g-l-${idx}" class="peq-listener" min="-15" max="15" step="0.5" value="${band.g}">
+                    </div>
+                    <div class="peq-field-item" style="max-width: 65px;">
+                        <label>dB Read</label>
+                        <div class="peq-box-val" id="peq-g-val-l-${idx}">0.0 dB</div>
+                    </div>
+                    <div class="peq-field-item">
+                        <label>Q Factor</label>
+                        <input type="number" id="peq-q-l-${idx}" class="freq-input-box peq-listener" step="0.1" value="${band.q}">
+                    </div>
+                </div>
+            `;
+            eqContainerL.appendChild(div);
+        });
+
+        const geqContainerL = document.getElementById('geq-sliders-l');
+        geqContainerL.innerHTML = '';
+        geqFreqsL.forEach((freq, idx) => {
+            const div = document.createElement('div');
+            div.classList.add('eq-ch');
+            div.innerHTML = `
+                <span id="geq-val-l-${idx}" class="eq-rt-val">0dB</span>
+                <input type="range" id="geq-l-${idx}" data-ch="l" data-idx="${idx}" min="-12" max="12" step="0.5" value="0">
+                <span class="eq-freq-lbl">${freq}</span>
+            `;
+            geqContainerL.appendChild(div);
+        });
+
+        const vuBarR = document.getElementById('vu-r');
+        vuBarR.innerHTML = ''; 
+        for(let i=0; i<30; i++) {
+            const led = document.createElement('div'); led.classList.add('led');
+            if(i < 18) led.classList.add('green'); else if(i < 25) led.classList.add('yellow'); else led.classList.add('red');
+            vuBarR.appendChild(led);
+        }
+
+        const eqContainerR = document.getElementById('eq-sliders-r');
+        eqContainerR.innerHTML = '';
+        eqFreqsR.forEach((freq, idx) => {
+            const div = document.createElement('div');
+            div.classList.add('eq-ch');
+            div.innerHTML = `
+                <span id="eq-val-r-${idx}" class="eq-rt-val">0dB</span>
+                <input type="range" id="eq-r-${idx}" data-ch="r" data-idx="${idx}" min="-12" max="12" step="0.5" value="0">
+                <span class="eq-freq-lbl">${freq}</span>
+            `;
+            eqContainerR.appendChild(div);
+        });
+
+        const vuGrL = document.getElementById('vu-gr-l');
+        if(vuGrL) {
+            vuGrL.innerHTML = '';
+            for(let i=0; i<15; i++) {
+                const led = document.createElement('div'); 
+                led.classList.add('led', 'red'); 
+                vuGrL.appendChild(led);
+            }
+        }
+        const vuGrR = document.getElementById('vu-gr-r');
+        if(vuGrR) {
+            vuGrR.innerHTML = '';
+            for(let i=0; i<15; i++) {
+                const led = document.createElement('div'); 
+                led.classList.add('led', 'red'); 
+                vuGrR.appendChild(led);
+            }
+        }
+
+        perbaruiDaftarPresetLokal(); 
+        
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(handleCanvasResize, 150);
+        });
+        
+        handleCanvasResize();
+    }
+
+    const audioPlayer = document.getElementById('audio-player');
+
+    class DLMSChannelEngine {
+        constructor(context, type) {
+            this.ctx = context; this.type = type;
+            this.gainNode = this.ctx.createGain(); this.phaseNode = this.ctx.createGain();
+            this.currentGainVal = 1.0; 
+
+            this.delayNode = null; this.echoDelayNode = null; this.echoFeedbackNode = null; this.echoDryNode = null; this.echoWetNode = null;
+            this.modeFilter = this.ctx.createBiquadFilter(); this.modeFilter.type = "peaking"; 
+
+            this.hpf1 = this.ctx.createBiquadFilter(); this.hpf1.type = 'allpass';
+            this.hpf2 = this.ctx.createBiquadFilter(); this.hpf2.type = 'allpass';
+            this.hpf3 = this.ctx.createBiquadFilter(); this.hpf3.type = 'allpass';
+            this.hpf4 = this.ctx.createBiquadFilter(); this.hpf4.type = 'allpass';
+            
+            this.lpf1 = this.ctx.createBiquadFilter(); this.lpf1.type = 'allpass';
+            this.lpf2 = this.ctx.createBiquadFilter(); this.lpf2.type = 'allpass';
+            this.lpf3 = this.ctx.createBiquadFilter(); this.lpf3.type = 'allpass';
+            this.lpf4 = this.ctx.createBiquadFilter(); this.lpf4.type = 'allpass';
+
+            this.gainNode.connect(this.phaseNode);
+
+            if (this.type === 'R') {
+                this.delayNode = this.ctx.createDelay(1.0); this.delayNode.delayTime.value = 0.0;
+                this.echoDelayNode = this.ctx.createDelay(1.0); this.echoDelayNode.delayTime.value = 0.280; 
+                this.echoFeedbackNode = this.ctx.createGain(); this.echoFeedbackNode.gain.value = 0.40; 
+                this.echoDryNode = this.ctx.createGain(); this.echoWetNode = this.ctx.createGain();
+                this.echoDryNode.gain.value = 1.0; this.echoWetNode.gain.value = 0.0;
+
+                this.phaseNode.connect(this.delayNode);
+                this.delayNode.connect(this.echoDryNode); this.delayNode.connect(this.echoDelayNode);
+                this.echoDelayNode.connect(this.echoFeedbackNode); this.echoFeedbackNode.connect(this.echoDelayNode); 
+                this.echoDelayNode.connect(this.echoWetNode);
+                this.echoDryNode.connect(this.modeFilter); this.echoWetNode.connect(this.modeFilter);
+            } else {
+                this.phaseNode.connect(this.modeFilter);
+            }
+
+            this.modeFilter.connect(this.hpf1); this.hpf1.connect(this.hpf2);
+            this.hpf2.connect(this.hpf3); this.hpf3.connect(this.hpf4);
+            this.hpf4.connect(this.lpf1); this.lpf1.connect(this.lpf2);
+            this.lpf2.connect(this.lpf3); this.lpf3.connect(this.lpf4);
+
+            this.eqFilters = [];
+            this.geqFiltersL = [];
+            let lastNode = this.lpf4; 
+
+            if (this.type === 'L') {
+                for (let i = 0; i < peqDefaultsL.length; i++) {
+                    const eq = this.ctx.createBiquadFilter(); eq.type = 'peaking';
+                    eq.frequency.value = peqDefaultsL[i].f; eq.Q.value = peqDefaultsL[i].q; eq.gain.value = peqDefaultsL[i].g;
+                    this.eqFilters.push(eq); lastNode.connect(eq); lastNode = eq;
+                }
+                
+                geqFreqsL.forEach((f) => {
+                    let actualFreq = (typeof f === 'string' && f.includes('k')) ? parseFloat(f) * 1000 : parseFloat(f);
+                    const eq = this.ctx.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = actualFreq; eq.Q.value = 4.3; eq.gain.value = 0;
+                    this.geqFiltersL.push(eq); lastNode.connect(eq); lastNode = eq;
+                });
+            } else {
+                eqFreqsR.forEach((f) => {
+                    let actualFreq = (typeof f === 'string' && f.includes('k')) ? parseFloat(f) * 1000 : parseFloat(f);
+                    const eq = this.ctx.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = actualFreq; eq.Q.value = 1.8; eq.gain.value = 0;
+                    this.eqFilters.push(eq); lastNode.connect(eq); lastNode = eq;
+                });
+            }
+
+            this.limiter = this.ctx.createDynamicsCompressor(); this.limiter.knee.value = 0; 
+            this.analyser = this.ctx.createAnalyser(); this.analyser.fftSize = 64;
+            
+            this.spectrumAnalyser = this.ctx.createAnalyser();
+            this.spectrumAnalyser.fftSize = 8192;
+            this.spectrumAnalyser.smoothingTimeConstant = 0.85;
+            this.phaseNode.connect(this.spectrumAnalyser); 
+
+            lastNode.connect(this.analyser); this.analyser.connect(this.limiter);
+        }
+
+        applyDspMode(mode) {
+            if (!this.ctx) return;
+            let t = this.ctx.currentTime;
+
+            this.modeFilter.frequency.cancelScheduledValues(t);
+            this.modeFilter.Q.cancelScheduledValues(t);
+            this.modeFilter.gain.cancelScheduledValues(t);
+
+            this.modeFilter.frequency.setValueAtTime(this.modeFilter.frequency.value, t);
+            this.modeFilter.Q.setValueAtTime(this.modeFilter.Q.value, t);
+            this.modeFilter.gain.setValueAtTime(this.modeFilter.gain.value, t);
+
+            if (mode === "lowcut") {
+                this.modeFilter.type = "highpass";
+                this.modeFilter.frequency.linearRampToValueAtTime(40, t + 0.02);
+                this.modeFilter.Q.linearRampToValueAtTime(0.707, t + 0.02);
+            } else if (mode === "superbass") {
+                this.modeFilter.type = "peaking";
+                this.modeFilter.frequency.linearRampToValueAtTime(60, t + 0.02);
+                this.modeFilter.Q.linearRampToValueAtTime(2.0, t + 0.02);
+                this.modeFilter.gain.linearRampToValueAtTime(6, t + 0.02);
+            } else {
+                this.modeFilter.type = "peaking";
+                this.modeFilter.frequency.linearRampToValueAtTime(1000, t + 0.02);
+                this.modeFilter.gain.linearRampToValueAtTime(0, t + 0.02);
+                this.modeFilter.Q.linearRampToValueAtTime(1.0, t + 0.02);
+            }
+        }
+
+        updateCrossover(hpfVal, lpfVal, slopeType) {
+            if (!this.ctx || !muteState) return; 
+            const chKey = this.type.toLowerCase();
+            let t = this.ctx.currentTime;
+
+            if (muteState[chKey].hpfMute) {
+                [this.hpf1, this.hpf2, this.hpf3, this.hpf4].forEach(f => {
+                    f.type = 'lowpass';
+                    f.frequency.setTargetAtTime(0, t, 0.02);
+                });
+            } else if (muteState[chKey].hpfByp) {
+                [this.hpf1, this.hpf2, this.hpf3, this.hpf4].forEach(f => f.type = 'allpass');
+            } else {
+                this.hpf1.type = 'highpass'; this.hpf1.frequency.setTargetAtTime(hpfVal, t, 0.02);
+                this.hpf2.type = (slopeType.includes("24") || slopeType.includes("48")) ? 'highpass' : 'allpass';
+                this.hpf2.frequency.setTargetAtTime(hpfVal, t, 0.02);
+                this.hpf3.type = slopeType.includes("48") ? 'highpass' : 'allpass';
+                this.hpf3.frequency.setTargetAtTime(hpfVal, t, 0.02);
+                this.hpf4.type = slopeType.includes("48") ? 'highpass' : 'allpass';
+                this.hpf4.frequency.setTargetAtTime(hpfVal, t, 0.02);
+            }
+
+            if (muteState[chKey].lpfMute) {
+                [this.lpf1, this.lpf2, this.lpf3, this.lpf4].forEach(f => {
+                    f.type = 'lowpass';
+                    f.frequency.setTargetAtTime(0, t, 0.02);
+                });
+            } else if (muteState[chKey].lpfByp) {
+                [this.lpf1, this.lpf2, this.lpf3, this.lpf4].forEach(f => f.type = 'allpass');
+            } else {
+                this.lpf1.type = 'lowpass'; this.lpf1.frequency.setTargetAtTime(lpfVal, t, 0.02);
+                this.lpf2.type = (slopeType.includes("24") || slopeType.includes("48")) ? 'lowpass' : 'allpass';
+                this.lpf2.frequency.setTargetAtTime(lpfVal, t, 0.02);
+                this.lpf3.type = slopeType.includes("48") ? 'lowpass' : 'allpass';
+                this.lpf3.frequency.setTargetAtTime(lpfVal, t, 0.02);
+                this.lpf4.type = slopeType.includes("48") ? 'lowpass' : 'allpass';
+                this.lpf4.frequency.setTargetAtTime(lpfVal, t, 0.02);
+            }
+
+            const setQ = (f, val) => f.Q.setTargetAtTime(val, t, 0.02);
+            
+            if (slopeType === "lr12" || slopeType === "bw12") {
+                setQ(this.hpf1, 0.707); setQ(this.lpf1, 0.707);
+            } else if (slopeType === "lr24") {
+                setQ(this.hpf1, 0.707); setQ(this.hpf2, 0.707);
+                setQ(this.lpf1, 0.707); setQ(this.lpf2, 0.707);
+            } else if (slopeType === "bw24") {
+                setQ(this.hpf1, 0.541); setQ(this.hpf2, 1.306);
+                setQ(this.lpf1, 0.541); setQ(this.lpf2, 1.306);
+            } else if (slopeType === "lr48") {
+                [this.hpf1, this.hpf3, this.lpf1, this.lpf3].forEach(f => setQ(f, 0.541));
+                [this.hpf2, this.hpf4, this.lpf2, this.lpf4].forEach(f => setQ(f, 1.306));
+            } else if (slopeType === "bw48") {
+                [this.hpf1, this.lpf1].forEach(f => setQ(f, 0.51));
+                [this.hpf2, this.lpf2].forEach(f => setQ(f, 0.601));
+                [this.hpf3, this.lpf3].forEach(f => setQ(f, 0.9));
+                [this.hpf4, this.lpf4].forEach(f => setQ(f, 2.56));
+            }
+        }
+
+        updateLimiterHardware() {
+            if (!this.ctx) return;
+            const chKey = this.type.toLowerCase(); let t = this.ctx.currentTime;
+            
+            if (muteState[chKey].limMute) { 
+                this.limiter.threshold.setTargetAtTime(0, t, 0.02); 
+                this.limiter.ratio.setTargetAtTime(1, t, 0.02); 
+                return; 
+            }
+            
+            let tholdNode = document.getElementById(`lim-thold-${chKey}`);
+            let atkNode = document.getElementById(`lim-atk-${chKey}`); let relNode = document.getElementById(`lim-rel-${chKey}`);
+            let ratioNode = document.getElementById(`lim-ratio-${chKey}`);
+            let tholdVal = tholdNode ? parseFloat(tholdNode.value) : 0;
+            let atkVal = atkNode ? parseFloat(atkNode.value) / 1000 : 0.03; let relVal = relNode ? parseFloat(relNode.value) / 1000 : 0.1;
+            let ratioVal = ratioNode ? parseFloat(ratioNode.value) : 20;
+            
+            this.limiter.threshold.setTargetAtTime(tholdVal, t, 0.02);
+            this.limiter.attack.setTargetAtTime(atkVal, t, 0.02); 
+            this.limiter.release.setTargetAtTime(relVal, t, 0.02); 
+            this.limiter.ratio.setTargetAtTime(ratioVal, t, 0.02); 
+        }
+
+        updateEQGains() {
+            if (!this.ctx) return;
+            const chKey = this.type.toLowerCase();
+            
+            this.eqFilters.forEach((eq, idx) => {
+                if (muteState[chKey].eq) { eq.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); } 
+                else {
+                    if (chKey === 'l') {
+                        let fInput = document.getElementById(`peq-f-l-${idx}`);
+                        let gSlider = document.getElementById(`peq-g-l-${idx}`);
+                        let qInput = document.getElementById(`peq-q-l-${idx}`);
+                        if(fInput && gSlider && qInput) {
+                            let fVal = parseFloat(fInput.value); let qVal = parseFloat(qInput.value);
+                            if (isNaN(fVal) || fVal < 20) fVal = 20; if (fVal > 1000) fVal = 1000; 
+                            if (isNaN(qVal) || qVal < 0.1) qVal = 0.1; if (qVal > 20) qVal = 20;
+                            eq.frequency.setTargetAtTime(fVal, this.ctx.currentTime, 0.02);
+                            eq.gain.setTargetAtTime(parseFloat(gSlider.value), this.ctx.currentTime, 0.02);
+                            eq.Q.setTargetAtTime(qVal, this.ctx.currentTime, 0.02);
+                        }
+                    } else {
+                        let slider = document.getElementById(`eq-r-${idx}`);
+                        let sliderVal = slider ? parseFloat(slider.value) : 0;
+                        eq.gain.setTargetAtTime(sliderVal, this.ctx.currentTime, 0.02);
+                    }
+                }
+            });
+
+            if (chKey === 'l' && this.geqFiltersL) {
+                this.geqFiltersL.forEach((eq, idx) => {
+                    if (muteState.l.geq) { 
+                        eq.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); 
+                    } else {
+                        let slider = document.getElementById(`geq-l-${idx}`);
+                        let sliderVal = slider ? parseFloat(slider.value) : 0;
+                        eq.gain.setTargetAtTime(sliderVal, this.ctx.currentTime, 0.02);
+                    }
+                });
+            }
+        }
+
+        setMute(isMuted) {
+            if (!this.ctx) return;
+            let t = this.ctx.currentTime;
+            this.gainNode.gain.cancelScheduledValues(t);
+            this.gainNode.gain.setValueAtTime(this.gainNode.gain.value, t);
+            if (isMuted) {
+                this.gainNode.gain.linearRampToValueAtTime(0, t + 0.03);
+            } else {
+                this.gainNode.gain.linearRampToValueAtTime(this.currentGainVal, t + 0.03);
+            }
+        }
+
+        togglePhase(isInverted) {
+            if (!this.ctx) return; 
+            this.phaseNode.gain.setTargetAtTime(isInverted ? -1.0 : 1.0, this.ctx.currentTime, 0.01);
+        }
+
+        updateEcho(forceStop = false) {
+            if (!this.ctx) return;
+            if (this.type === 'R') {
+                if (muteState.r.echo && !forceStop) {
+                    let fback = parseFloat(document.getElementById('echo-feedback-r').value) / 100;
+                    let wetVol = parseFloat(document.getElementById('echo-wet-r').value) / 100;
+                    this.echoFeedbackNode.gain.setTargetAtTime(fback, this.ctx.currentTime, 0.02);
+                    this.echoWetNode.gain.setTargetAtTime(wetVol, this.ctx.currentTime, 0.02); 
+                } else { this.echoFeedbackNode.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); this.echoWetNode.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); }
+            }
+        }
+    }
+
+    function handleCanvasResize() {
+        const canvas = document.getElementById('peq-graph-l');
+        const container = document.getElementById('canvas-container-l');
+        if (!canvas || !container) return;
+        canvas.width = container.clientWidth;
+        drawRealtimePEQCurve();
+    }
+
+    function drawRealtimePEQCurve() {
+        const canvas = document.getElementById('peq-graph-l'); if (!canvas) return;
+        const ctxRender = canvas.getContext('2d');
+        const W = canvas.width; const H = canvas.height;
+        ctxRender.clearRect(0, 0, W, H);
+
+        const fMin = 20;
+        const fMax = 1000;
+
+        ctxRender.fillStyle = '#6e7681'; ctxRender.font = '10px Consolas';
+        [20, 50, 100, 200, 500, 1000].forEach(lbl => {
+            let x = Math.log10(lbl / fMin) / Math.log10(fMax / fMin) * W;
+            ctxRender.fillText(lbl + 'Hz', x + 2, H - 4);
+        });
+
+        if (audioCtx && audioCtx.state === 'running' && nodeL && nodeL.spectrumAnalyser) {
+            const bufferLength = nodeL.spectrumAnalyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            nodeL.spectrumAnalyser.getByteFrequencyData(dataArray);
+
+            const nyquist = audioCtx.sampleRate / 2;
+            const freqPerBin = nyquist / bufferLength;
+
+            ctxRender.beginPath();
+            ctxRender.fillStyle = 'rgba(0, 236, 255, 0.15)'; 
+            ctxRender.strokeStyle = 'rgba(0, 236, 255, 0.4)';
+            ctxRender.lineWidth = 1;
+            
+            let started = false;
+            let lastX = 0;
+            
+            for (let i = 0; i < bufferLength; i++) {
+                let freq = i * freqPerBin;
+                if (freq >= fMin && freq <= fMax) {
+                    let x = (Math.log10(freq / fMin) / Math.log10(fMax / fMin)) * W;
+                    let y = H - (dataArray[i] / 255) * H; 
+                    
+                    if (!started) {
+                        ctxRender.moveTo(x, H);
+                        started = true;
+                    }
+                    ctxRender.lineTo(x, y);
+                    lastX = x;
+                } else if (freq > fMax) {
+                    break;
+                }
+            }
+            if (started) {
+                ctxRender.lineTo(lastX, H);
+                ctxRender.closePath();
+                ctxRender.fill();
+                ctxRender.stroke();
+            }
+        }
+
+        const Fs = audioCtx ? audioCtx.sampleRate : 44100; 
+        let activeBands = [];
+
+        if (!muteState.l.eq) {
+            for (let i = 0; i < peqDefaultsL.length; i++) {
+                let fEl = document.getElementById(`peq-f-l-${i}`);
+                let gEl = document.getElementById(`peq-g-l-${i}`);
+                let qEl = document.getElementById(`peq-q-l-${i}`);
+                
+                if (fEl && gEl && qEl) {
+                    let g = parseFloat(gEl.value) || 0;
+                    if (g !== 0) {
+                        let f = Math.max(parseFloat(fEl.value) || fMin, 1);
+                        let q = Math.max(parseFloat(qEl.value) || 1.0, 0.1);
+                        
+                        let w0 = 2 * Math.PI * f / Fs;
+                        let alpha = Math.sin(w0) / (2 * q);
+                        let A = Math.pow(10, g / 40);
+                        
+                        activeBands.push({
+                            b0: 1 + alpha * A, b1: -2 * Math.cos(w0), b2: 1 - alpha * A,
+                            a0: 1 + alpha / A, a1: -2 * Math.cos(w0), a2: 1 - alpha / A
+                        });
+                    }
+                }
+            }
+        }
+
+        ctxRender.strokeStyle = '#00ecff'; ctxRender.lineWidth = 3; ctxRender.beginPath();
+        
+        for (let px = 0; px < W; px++) {
+            let logPerc = px / W;
+            let currentFreq = fMin * Math.pow(fMax / fMin, logPerc);
+            let totalGainDb = 0;
+            
+            let w = 2 * Math.PI * currentFreq / Fs;
+            let cosW = Math.cos(w);
+            let cos2W = Math.cos(2 * w);
+
+            activeBands.forEach(band => {
+                let num = (band.b0*band.b0 + band.b1*band.b1 + band.b2*band.b2) + 2*(band.b0*band.b1 + band.b1*band.b2)*cosW + 2*band.b0*band.b2*cos2W;
+                let den = (band.a0*band.a0 + band.a1*band.a1 + band.a2*band.a2) + 2*(band.a0*band.a1 + band.a1*band.a2)*cosW + 2*band.a0*band.a2*cos2W;
+                
+                let val = num / den;
+                if (val < 1e-10) val = 1e-10; 
+                totalGainDb += 10 * Math.log10(val);
+            });
+
+            let y = (H / 2) - (totalGainDb * (H / 34)); 
+            if (px === 0) ctxRender.moveTo(px, y); else ctxRender.lineTo(px, y);
+        }
+        ctxRender.stroke();
+    }
+
+    // MODIFIKASI: Menambahkan parameter latencyHint: 'interactive'
+    function initSystemAudio() {
+        if (audioCtx) return; 
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+        masterGainNode = audioCtx.createGain();
+
+        micGainNode = audioCtx.createGain();
+        micGainNode.gain.value = document.getElementById('mic-gain').value;
+        micGainNode.connect(masterGainNode);
+
+        const splitter = audioCtx.createChannelSplitter(2);
+        const merger = audioCtx.createChannelMerger(2);
+
+        nodeL = new DLMSChannelEngine(audioCtx, 'L');
+        nodeR = new DLMSChannelEngine(audioCtx, 'R');
+
+        masterGainNode.connect(splitter);
+        const lowSumNode = audioCtx.createGain(); lowSumNode.gain.setValueAtTime(0.5, audioCtx.currentTime); 
+
+        splitter.connect(lowSumNode, 0); splitter.connect(lowSumNode, 1); 
+        lowSumNode.connect(nodeL.gainNode); splitter.connect(nodeR.gainNode, 1); 
+
+        nodeL.limiter.connect(merger, 0, 0); nodeR.limiter.connect(merger, 0, 1);
+        merger.connect(audioCtx.destination);
+
+        audioSource = audioCtx.createMediaElementSource(audioPlayer); audioSource.connect(masterGainNode);
+
+        applyCurrentMode(); syncAllHardwareSlidersToDSP();
+        drawRealtimePEQCurve();
+        
+        if(!globalRenderReqId) {
+            processRealtimeVUMeters();
+        }
+    }
+
+    function applyCurrentMode() {
+        if (nodeL && nodeR) { nodeL.applyDspMode(currentMode); nodeR.applyDspMode(currentMode === "lowcut" ? "lowcut" : "off"); }
+    }
+
+    function createPinkNoiseNode() {
+        let bufferSize = 4 * audioCtx.sampleRate; let noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        let output = noiseBuffer.getChannelData(0); let b0, b1, b2, b3, b4, b5, b6; b0 = b1 = b2 = b3 = b4 = b5 = b6 = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+            let white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179; b1 = 0.99332 * b1 + white * 0.0750759; b2 = 0.96900 * b2 + white * 0.1538520; b3 = 0.86650 * b3 + white * 0.3104856; b4 = 0.55000 * b4 + white * 0.5329522; b5 = -0.7616 * b5 - white * 0.0168980;
+            output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362; output[i] *= 0.11; b6 = white * 0.115926;
+        }
+        let pinkNoiseSource = audioCtx.createBufferSource(); pinkNoiseSource.buffer = noiseBuffer; pinkNoiseSource.loop = true; return pinkNoiseSource;
+    }
+
+    function updateInternalGenerator() {
+        if (internalGenNode) { try { internalGenNode.stop(); } catch(e){} internalGenNode.disconnect(); internalGenNode = null; }
+        const genType = document.getElementById('gen-type').value; const freqRow = document.getElementById('sine-freq-row');
+        if (genType === 'off') { freqRow.style.display = 'none'; return; }
+        
+        if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+        
+        if (genType === 'pink') { freqRow.style.display = 'none'; internalGenNode = createPinkNoiseNode(); } 
+        else if (genType === 'sine') { freqRow.style.display = 'grid'; let freqVal = parseInt(document.getElementById('gen-sine-freq').value); internalGenNode = audioCtx.createOscillator(); internalGenNode.type = 'sine'; internalGenNode.frequency.setValueAtTime(freqVal, audioCtx.currentTime); }
+        internalGenNode.connect(masterGainNode); internalGenNode.start();
+    }
+
+    function syncAllHardwareSlidersToDSP() {
+        if (!audioCtx || !nodeL || !nodeR) return; 
+        let t = audioCtx.currentTime;
+        let mg = parseFloat(document.getElementById('master-gain').value); masterGainNode.gain.setTargetAtTime(calculateGain(mg), t, 0.02);
+        
+        let gl = parseFloat(document.getElementById('gain-l').value); nodeL.currentGainVal = calculateGain(gl);
+        if(!muteState.l.ch) nodeL.gainNode.gain.setTargetAtTime(nodeL.currentGainVal, t, 0.02);
+        nodeL.updateCrossover(parseInt(document.getElementById('hpf-l').value), parseInt(document.getElementById('lpf-l').value), document.getElementById('slope-l').value);
+        nodeL.updateLimiterHardware(); nodeL.updateEQGains();
+
+        let gr = parseFloat(document.getElementById('gain-r').value); nodeR.currentGainVal = calculateGain(gr);
+        if(!muteState.r.ch) nodeR.gainNode.gain.setTargetAtTime(nodeR.currentGainVal, t, 0.02);
+        if (nodeR.delayNode) nodeR.delayNode.delayTime.setTargetAtTime(parseFloat(document.getElementById('delay-r').value) / 1000, t, 0.02);
+        nodeR.updateCrossover(parseInt(document.getElementById('hpf-r').value), parseInt(document.getElementById('lpf-r').value), document.getElementById('slope-r').value);
+        nodeR.updateEcho(); nodeR.updateLimiterHardware(); nodeR.updateEQGains();
+    }
+
+    function dapatkanPresetLokalSemua() { 
+        try {
+            const data = localStorage.getItem('ad_audio_dlms_local_presets'); 
+            return data ? JSON.parse(data) : {}; 
+        } catch(e) {
+            console.error("Local preset data corrupt, resetting...", e);
+            return {};
+        }
+    }
+    
+    function simpanPresetLokalSemua(presets) { localStorage.setItem('ad_audio_dlms_local_presets', JSON.stringify(presets)); }
+
+    function perbaruiDaftarPresetLokal() {
+        const selectEl = document.getElementById('select-local-preset'); if (!selectEl) return;
+        const presets = dapatkanPresetLokalSemua(); selectEl.innerHTML = '<option value="">-- Pilih / Muat Preset --</option>';
+        Object.keys(presets).sort().forEach(nama => {
+            const opt = document.createElement('option'); opt.value = nama; opt.innerText = nama; selectEl.appendChild(opt);
+        });
+    }
+
+    function processRealtimeVUMeters() {
+        if (!audioCtx || audioCtx.state !== 'running') {
+            if (globalRenderReqId) cancelAnimationFrame(globalRenderReqId);
+            globalRenderReqId = requestAnimationFrame(processRealtimeVUMeters);
+            return;
+        }
+
+        const renderVU = (analyserNode, limiterNode, barId, textId, grBarId, grTextId, clipLedId) => {
+            let bufferLength = analyserNode.frequencyBinCount;
+            let dataArray = new Uint8Array(bufferLength);
+            analyserNode.getByteTimeDomainData(dataArray);
+
+            let maxVal = 0;
+            for (let i = 0; i < bufferLength; i++) {
+                let v = (dataArray[i] - 128) / 128;
+                if (Math.abs(v) > maxVal) maxVal = Math.abs(v);
+            }
+
+            let db = 20 * Math.log10(maxVal);
+            if (db < -40) db = -40;
+
+            const txtNode = document.getElementById(textId);
+            const clipLed = document.getElementById(clipLedId);
+            const barContainer = document.getElementById(barId);
+            
+            let activeLeds = 0;
+            if (barContainer) {
+                let leds = barContainer.querySelectorAll('.led');
+                activeLeds = Math.round(((db + 40) / 43) * leds.length);
+                leds.forEach((led, index) => {
+                    if (index < activeLeds) led.classList.add('active'); else led.classList.remove('active');
+                });
+            }
+
+            if (txtNode) {
+                txtNode.innerText = maxVal === 0 ? "-inf dB" : db.toFixed(1) + " dB";
+                if (activeLeds > 25 || db >= 0) {
+                    txtNode.classList.add('clip');
+                    if(clipLed) {
+                        clipLed.classList.add('active');
+                        if(clipTimers[clipLedId]) clearTimeout(clipTimers[clipLedId]);
+                        clipTimers[clipLedId] = setTimeout(() => {
+                            clipLed.classList.remove('active');
+                        }, 300);
+                    }
+                } else {
+                    txtNode.classList.remove('clip');
+                }
+            }
+
+            let gr = limiterNode.reduction;
+            const grTxtNode = document.getElementById(grTextId);
+            if (grTxtNode) grTxtNode.innerText = gr.toFixed(1) + " dB";
+
+            const grBarContainer = document.getElementById(grBarId);
+            if (grBarContainer) {
+                let leds = grBarContainer.querySelectorAll('.led');
+                let activeLedsGr = Math.round((Math.abs(gr) / 20) * leds.length);
+                leds.forEach((led, index) => {
+                    if (index < activeLedsGr) led.classList.add('active'); else led.classList.remove('active');
+                });
+            }
+        };
+
+        if(nodeL) renderVU(nodeL.analyser, nodeL.limiter, 'vu-l', 'db-txt-l', 'vu-gr-l', 'gr-txt-l', 'clip-led-l');
+        if(nodeR) renderVU(nodeR.analyser, nodeR.limiter, 'vu-r', 'db-txt-r', 'vu-gr-r', 'gr-txt-r', 'clip-led-r');
+
+        if (nodeL && nodeL.spectrumAnalyser) {
+            drawRealtimePEQCurve();
+        }
+
+        if (globalRenderReqId) cancelAnimationFrame(globalRenderReqId); 
+        globalRenderReqId = requestAnimationFrame(processRealtimeVUMeters);        
+    }
+
+    // MODIFIKASI: Mengaktifkan Echo Cancellation dan Noise Suppression untuk mic/line in
+    async function toggleMic() {
+        const btn = document.getElementById('btn-mic-toggle');
+        const status = document.getElementById('mic-status');
+
+        if (!micEnabled) {
+            try {
+                status.innerText = "Meminta izin mic/line-in...";
+                status.style.color = "var(--led-orange)";
+                
+                micStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: true,    // Mengurangi reverb dan feedback
+                        noiseSuppression: true,    // Mengurangi noise peka
+                        autoGainControl: false,
+                        channelCount: 1,           // Memaksa input mono agar lebih ringan
+                        latency: 0                 // Meminta delay seminimal mungkin ke perangkat keras
+                    }
+                });
+
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    await audioCtx.resume();
+                }
+
+                micSourceNode = audioCtx.createMediaStreamSource(micStream);
+                if (micGainNode) {
+                    micSourceNode.connect(micGainNode);
+                }
+
+                micEnabled = true;
+                btn.innerText = "MIC: ON";
+                btn.style.background = "var(--accent-green)";
+                btn.style.color = "#000";
+                status.innerText = "Terhubung! Mainkan audio di HP ke 2.";
+                status.style.color = "var(--accent-green)";
+
+            } catch (err) {
+                console.error("Mic error:", err);
+                status.innerText = "Akses Ditolak / Tidak ada perangkat!";
+                status.style.color = "var(--led-red)";
+            }
+        } else {
+            if (micStream) {
+                micStream.getTracks().forEach(track => track.stop());
+            }
+            if (micSourceNode) {
+                micSourceNode.disconnect();
+                micSourceNode = null;
+            }
+            micEnabled = false;
+            btn.innerText = "MIC: OFF";
+            btn.style.background = "#262e38";
+            btn.style.color = "#fff";
+            status.innerText = "Mic/Line In dimatikan.";
+            status.style.color = "#8b9bb4";
+        }
+    }
+
+    function connectUIElements() {
+        document.getElementById('btn-mic-toggle').addEventListener('click', toggleMic);
+        document.getElementById('mic-gain').addEventListener('input', (e) => {
+            if (micGainNode) {
+                micGainNode.gain.setTargetAtTime(parseFloat(e.target.value), audioCtx.currentTime, 0.02);
+            }
+        });
+
+        document.getElementById('master-gain').addEventListener('input', (e) => {
+            document.getElementById('master-gain-disp').innerText = parseFloat(e.target.value).toFixed(1) + " dB";
+            if (masterGainNode) masterGainNode.gain.setTargetAtTime(calculateGain(parseFloat(e.target.value)), audioCtx.currentTime, 0.02);
+        });
+
+        document.getElementById('gen-type').addEventListener('change', updateInternalGenerator);
+        document.getElementById('gen-sine-freq').addEventListener('input', (e) => {
+            document.getElementById('gen-sine-disp').innerText = e.target.value + " Hz";
+            if (internalGenNode && internalGenNode.frequency) internalGenNode.frequency.setValueAtTime(e.target.value, audioCtx.currentTime);
+        });
+
+        document.querySelectorAll('.btn-mode').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('active'));
+                this.classList.add('active'); currentMode = this.getAttribute('data-mode'); applyCurrentMode();
+            });
+        });
+
+        const setupBiDirectionalFilter = (sliderId, inputId, updateFunc) => {
+            const slider = document.getElementById(sliderId); const input = document.getElementById(inputId);
+            slider.addEventListener('input', (e) => { input.value = e.target.value; updateFunc(); });
+            input.addEventListener('change', (e) => {
+                let val = parseInt(e.target.value); if (isNaN(val) || val < parseInt(slider.min)) val = parseInt(slider.min); if (val > parseInt(slider.max)) val = parseInt(slider.max);
+                e.target.value = val; slider.value = val; updateFunc();
+            });
+        };
+
+        const updateCHL = () => { if(nodeL) nodeL.updateCrossover(parseInt(document.getElementById('hpf-l').value), parseInt(document.getElementById('lpf-l').value), document.getElementById('slope-l').value); };
+        setupBiDirectionalFilter('hpf-l', 'hpf-input-l', updateCHL); setupBiDirectionalFilter('lpf-l', 'lpf-input-l', updateCHL);
+
+        document.getElementById('gain-l').addEventListener('input', (e) => {
+            let v = parseFloat(e.target.value); document.getElementById('gain-disp-l').innerText = v.toFixed(1) + " dB";
+            if(nodeL) { nodeL.currentGainVal = calculateGain(v); if (!muteState.l.ch) nodeL.gainNode.gain.setTargetAtTime(nodeL.currentGainVal, audioCtx.currentTime, 0.02); }
+        });
+
+        document.getElementById('slope-l').addEventListener('change', updateCHL);
+
+        const peqContainerL = document.getElementById('peq-sliders-l');
+        peqContainerL.addEventListener('input', function(e) {
+            if (!e.target || !e.target.classList.contains('peq-listener')) return; 
+            const idParts = e.target.id.split('-');
+            const idx = parseInt(idParts[3]);
+            
+            if(idParts[1] === 'g') {
+                let val = parseFloat(e.target.value);
+                document.getElementById(`peq-g-val-l-${idx}`).innerText = val.toFixed(1) + " dB";
+            }
+            if (nodeL) nodeL.updateEQGains();
+            drawRealtimePEQCurve(); 
+        });
+        
+        peqContainerL.addEventListener('change', function(e) { 
+            if (nodeL) nodeL.updateEQGains();
+            drawRealtimePEQCurve();
+        });
+
+        document.getElementById('geq-sliders-l').addEventListener('input', function(e) {
+            if (e.target && e.target.type === 'range') {
+                const idx = parseInt(e.target.dataset.idx);
+                const val = parseFloat(e.target.value);
+                
+                let disp = "";
+                if (val === 0) { disp = "0dB"; } 
+                else if (val > 0) { disp = "+" + val.toFixed(1) + "dB"; } 
+                else { disp = val.toFixed(1) + "dB"; }
+                
+                document.getElementById(`geq-val-l-${idx}`).innerText = disp;
+                if (nodeL) nodeL.updateEQGains();
+            }
+        });
+
+        document.getElementById('eq-sliders-r').addEventListener('input', function(e) {
+            if (e.target && e.target.type === 'range') {
+                const idx = parseInt(e.target.dataset.idx);
+                const val = parseFloat(e.target.value);
+                
+                let disp = "";
+                if (val === 0) {
+                    disp = "0dB";
+                } else if (val > 0) {
+                    disp = "+" + val.toFixed(1) + "dB";
+                } else {
+                    disp = val.toFixed(1) + "dB";
+                }
+                
+                document.getElementById(`eq-val-r-${idx}`).innerText = disp;
+                if (nodeR) nodeR.updateEQGains();
+            }
+        });
+
+        const updateCHR = () => { if(nodeR) nodeR.updateCrossover(parseInt(document.getElementById('hpf-r').value), parseInt(document.getElementById('lpf-r').value), document.getElementById('slope-r').value); };
+        setupBiDirectionalFilter('hpf-r', 'hpf-input-r', updateCHR); setupBiDirectionalFilter('lpf-r', 'lpf-input-r', updateCHR);
+        document.getElementById('slope-r').addEventListener('change', updateCHR);
+
+        document.getElementById('gain-r').addEventListener('input', (e) => {
+            let v = parseFloat(e.target.value); document.getElementById('gain-disp-r').innerText = v.toFixed(1) + " dB";
+            if(nodeR) { nodeR.currentGainVal = calculateGain(v); if (!muteState.r.ch) nodeR.gainNode.gain.setTargetAtTime(nodeR.currentGainVal, audioCtx.currentTime, 0.02); }
+        });
+
+        document.getElementById('delay-r').addEventListener('input', (e) => {
+            let v = parseFloat(e.target.value); document.getElementById('delay-disp-r').innerText = v.toFixed(1) + " ms";
+            if(nodeR && nodeR.delayNode) nodeR.delayNode.delayTime.setTargetAtTime(v / 1000, audioCtx.currentTime, 0.02);
+        });
+
+        document.getElementById('echo-feedback-r').addEventListener('input', (e) => {
+            document.getElementById('echo-disp-r').innerText = e.target.value + " %"; if(nodeR) nodeR.updateEcho();
+        });
+        document.getElementById('echo-wet-r').addEventListener('input', (e) => {
+            document.getElementById('echo-wet-disp').innerText = e.target.value + " %"; if(nodeR) nodeR.updateEcho();
+        });
+
+        ['l', 'r'].forEach(ch => {
+            ['thold', 'atk', 'rel', 'ratio'].forEach(p => {
+                const el = document.getElementById(`lim-${p}-${ch}`);
+                if(el) {
+                    el.addEventListener('input', (e) => {
+                        let val = parseFloat(e.target.value);
+                        let unit = p === 'thold' ? ' dB' : (p === 'ratio' ? ' : 1' : ' ms');
+                        let dec = (p === 'thold' || p === 'ratio') ? 1 : 0;
+                        document.getElementById(`lim-${p}-disp-${ch}`).innerText = val.toFixed(dec) + unit;
+                        if(ch === 'l' && nodeL) nodeL.updateLimiterHardware();
+                        if(ch === 'r' && nodeR) nodeR.updateLimiterHardware();
+                    });
+                }
+            });
+        });
+
+        const setupToggleButton = (btnId, stateObj, key, callback) => {
+            const btn = document.getElementById(btnId); if(!btn) return;
+            btn.addEventListener('click', () => {
+                stateObj[key] = !stateObj[key]; btn.classList.toggle('active', stateObj[key]); if(callback) callback(stateObj[key]);
+            });
+        };
+
+        setupToggleButton('mute-ch-l', muteState.l, 'ch', (m) => nodeL && nodeL.setMute(m));
+        setupToggleButton('phase-ch-l', muteState.l, 'phase', (p) => nodeL && nodeL.togglePhase(p));
+        setupToggleButton('byp-hpf-l', muteState.l, 'hpfByp', updateCHL);
+        setupToggleButton('mute-hpf-l', muteState.l, 'hpfMute', updateCHL);
+        setupToggleButton('byp-lpf-l', muteState.l, 'lpfByp', updateCHL);
+        setupToggleButton('mute-lpf-l', muteState.l, 'lpfMute', updateCHL);
+        setupToggleButton('mute-eq-l', muteState.l, 'eq', () => { if(nodeL) nodeL.updateEQGains(); drawRealtimePEQCurve(); });
+        setupToggleButton('mute-geq-l', muteState.l, 'geq', () => { if(nodeL) nodeL.updateEQGains(); }); 
+        setupToggleButton('lim-mute-l', muteState.l, 'limMute', () => nodeL && nodeL.updateLimiterHardware());
+
+        setupToggleButton('mute-ch-r', muteState.r, 'ch', (m) => nodeR && nodeR.setMute(m));
+        setupToggleButton('phase-ch-r', muteState.r, 'phase', (p) => nodeR && nodeR.togglePhase(p));
+        setupToggleButton('byp-hpf-r', muteState.r, 'hpfByp', updateCHR);
+        setupToggleButton('mute-hpf-r', muteState.r, 'hpfMute', updateCHR);
+        setupToggleButton('byp-lpf-r', muteState.r, 'lpfByp', updateCHR);
+        setupToggleButton('mute-lpf-r', muteState.r, 'lpfMute', updateCHR);
+        setupToggleButton('mute-eq-r', muteState.r, 'eq', () => nodeR && nodeR.updateEQGains());
+        setupToggleButton('btn-echo-toggle-r', muteState.r, 'echo', () => nodeR && nodeR.updateEcho());
+        setupToggleButton('lim-mute-r', muteState.r, 'limMute', () => nodeR && nodeR.updateLimiterHardware());
+
+        document.getElementById('reset-eq-l').addEventListener('click', () => {
+            peqDefaultsL.forEach((band, idx) => {
+                const gInput = document.getElementById(`peq-g-l-${idx}`);
+                const fInput = document.getElementById(`peq-f-l-${idx}`);
+                const qInput = document.getElementById(`peq-q-l-${idx}`);
+                if (gInput) gInput.value = band.g;
+                if (fInput) fInput.value = band.f;
+                if (qInput) qInput.value = band.q;
+                const txt = document.getElementById(`peq-g-val-l-${idx}`);
+                if (txt) txt.innerText = "0.0 dB";
+            });
+            if (nodeL) nodeL.updateEQGains();
+            drawRealtimePEQCurve();
+        });
+
+        document.getElementById('reset-geq-l').addEventListener('click', () => {
+            geqFreqsL.forEach((_, idx) => {
+                const slider = document.getElementById(`geq-l-${idx}`);
+                if (slider) slider.value = 0;
+                const txt = document.getElementById(`geq-val-l-${idx}`);
+                if (txt) txt.innerText = "0dB";
+            });
+            if (nodeL) nodeL.updateEQGains();
+        });
+
+        document.getElementById('reset-eq-r').addEventListener('click', () => {
+            eqFreqsR.forEach((_, idx) => {
+                const slider = document.getElementById(`eq-r-${idx}`);
+                if (slider) slider.value = 0;
+                const txt = document.getElementById(`eq-val-r-${idx}`);
+                if (txt) txt.innerText = "0dB";
+            });
+            if (nodeR) nodeR.updateEQGains();
+        });
+
+        const audioFileInput = document.getElementById('audio-file');
+        audioFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const fileURL = URL.createObjectURL(file);
+                audioPlayer.src = fileURL;
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                audioPlayer.play().catch(err => console.log("Autoplay notice:", err));
+            }
+        });
+
+        const btnLoop = document.getElementById('btn-loop');
+        btnLoop.addEventListener('click', () => {
+            audioPlayer.loop = !audioPlayer.loop;
+            if (audioPlayer.loop) {
+                btnLoop.innerText = "LOOP: ON";
+                btnLoop.style.background = "var(--accent-green)";
+                btnLoop.style.color = "#000";
+            } else {
+                btnLoop.innerText = "LOOP: OFF";
+                btnLoop.style.background = "#262e38";
+                btnLoop.style.color = "#fff";
+            }
+        });
+
+        document.getElementById('btn-save-preset').addEventListener('click', () => {
+            const nama = prompt("Masukkan nama preset baru:");
+            if (!nama || !nama.trim()) return;
+            const presets = dapatkanPresetLokalSemua();
+            
+            const peqLData = peqDefaultsL.map((_, idx) => ({
+                f: parseFloat(document.getElementById(`peq-f-l-${idx}`)?.value || 0),
+                g: parseFloat(document.getElementById(`peq-g-l-${idx}`)?.value || 0),
+                q: parseFloat(document.getElementById(`peq-q-l-${idx}`)?.value || 0)
+            }));
+
+            const geqLData = geqFreqsL.map((_, idx) => parseFloat(document.getElementById(`geq-l-${idx}`)?.value || 0));
+            const geqRData = eqFreqsR.map((_, idx) => parseFloat(document.getElementById(`eq-r-${idx}`)?.value || 0));
+
+            presets[nama.trim()] = {
+                masterGain: document.getElementById('master-gain').value,
+                mode: currentMode,
+                l: {
+                    gain: document.getElementById('gain-l').value,
+                    hpf: document.getElementById('hpf-l').value,
+                    lpf: document.getElementById('lpf-l').value,
+                    slope: document.getElementById('slope-l').value,
+                    peq: peqLData,
+                    geq: geqLData, 
+                    limThold: document.getElementById('lim-thold-l').value,
+                    limAtk: document.getElementById('lim-atk-l').value,
+                    limRel: document.getElementById('lim-rel-l').value,
+                    limRatio: document.getElementById('lim-ratio-l').value
+                },
+                r: {
+                    gain: document.getElementById('gain-r').value,
+                    delay: document.getElementById('delay-r').value,
+                    echoFeedback: document.getElementById('echo-feedback-r').value,
+                    echoWet: document.getElementById('echo-wet-r').value,
+                    hpf: document.getElementById('hpf-r').value,
+                    lpf: document.getElementById('lpf-r').value,
+                    slope: document.getElementById('slope-r').value,
+                    geq: geqRData,
+                    limThold: document.getElementById('lim-thold-r').value,
+                    limAtk: document.getElementById('lim-atk-r').value,
+                    limRel: document.getElementById('lim-rel-r').value,
+                    limRatio: document.getElementById('lim-ratio-r').value
+                }
+            };
+            simpanPresetLokalSemua(presets);
+            perbaruiDaftarPresetLokal();
+            document.getElementById('select-local-preset').value = nama.trim();
+            alert("Preset berhasil disimpan!");
+        });
+
+        document.getElementById('select-local-preset').addEventListener('change', (e) => {
+            const nama = e.target.value;
+            if (!nama) return;
+            const presets = dapatkanPresetLokalSemua();
+            const data = presets[nama];
+            if (!data) return;
+
+            if (data.masterGain !== undefined) {
+                document.getElementById('master-gain').value = data.masterGain;
+                document.getElementById('master-gain-disp').innerText = parseFloat(data.masterGain).toFixed(1) + " dB";
+            }
+
+            if (data.mode) {
+                currentMode = data.mode;
+                document.querySelectorAll('.btn-mode').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-mode') === currentMode);
+                });
+                applyCurrentMode();
+            }
+
+            if (data.l) {
+                document.getElementById('gain-l').value = data.l.gain;
+                document.getElementById('gain-disp-l').innerText = parseFloat(data.l.gain).toFixed(1) + " dB";
+                document.getElementById('hpf-l').value = data.l.hpf;
+                document.getElementById('hpf-input-l').value = data.l.hpf;
+                document.getElementById('lpf-l').value = data.l.lpf;
+                document.getElementById('lpf-input-l').value = data.l.lpf;
+                document.getElementById('slope-l').value = data.l.slope;
+                
+                if (data.l.peq) {
+                    data.l.peq.forEach((p, idx) => {
+                        if (document.getElementById(`peq-f-l-${idx}`)) document.getElementById(`peq-f-l-${idx}`).value = p.f;
+                        if (document.getElementById(`peq-g-l-${idx}`)) {
+                            document.getElementById(`peq-g-l-${idx}`).value = p.g;
+                            document.getElementById(`peq-g-val-l-${idx}`).innerText = parseFloat(p.g).toFixed(1) + " dB";
+                        }
+                        if (document.getElementById(`peq-q-l-${idx}`)) document.getElementById(`peq-q-l-${idx}`).value = p.q;
+                    });
+                }
+                
+                if (data.l.geq) {
+                    data.l.geq.forEach((g, idx) => {
+                        if (document.getElementById(`geq-l-${idx}`)) {
+                            document.getElementById(`geq-l-${idx}`).value = g;
+                            document.getElementById(`geq-val-l-${idx}`).innerText = (g > 0 ? "+" : "") + parseFloat(g).toFixed(1) + "dB";
+                        }
+                    });
+                } else {
+                    geqFreqsL.forEach((_, idx) => {
+                        if (document.getElementById(`geq-l-${idx}`)) {
+                            document.getElementById(`geq-l-${idx}`).value = 0;
+                            document.getElementById(`geq-val-l-${idx}`).innerText = "0dB";
+                        }
+                    });
+                }
+
+                if (data.l.limThold) document.getElementById('lim-thold-l').value = data.l.limThold;
+                if (data.l.limAtk) document.getElementById('lim-atk-l').value = data.l.limAtk;
+                if (data.l.limRel) document.getElementById('lim-rel-l').value = data.l.limRel;
+                if (data.l.limRatio) document.getElementById('lim-ratio-l').value = data.l.limRatio;
+            }
+
+            if (data.r) {
+                document.getElementById('gain-r').value = data.r.gain;
+                document.getElementById('gain-disp-r').innerText = parseFloat(data.r.gain).toFixed(1) + " dB";
+                document.getElementById('delay-r').value = data.r.delay;
+                document.getElementById('delay-disp-r').innerText = parseFloat(data.r.delay).toFixed(1) + " ms";
+                document.getElementById('echo-feedback-r').value = data.r.echoFeedback;
+                document.getElementById('echo-disp-r').innerText = data.r.echoFeedback + " %";
+                document.getElementById('echo-wet-r').value = data.r.echoWet;
+                document.getElementById('echo-wet-disp').innerText = data.r.echoWet + " %";
+                document.getElementById('hpf-r').value = data.r.hpf;
+                document.getElementById('hpf-input-r').value = data.r.hpf;
+                document.getElementById('lpf-r').value = data.r.lpf;
+                document.getElementById('lpf-input-r').value = data.r.lpf;
+                document.getElementById('slope-r').value = data.r.slope;
+
+                if (data.r.geq) {
+                    data.r.geq.forEach((g, idx) => {
+                        if (document.getElementById(`eq-r-${idx}`)) {
+                            document.getElementById(`eq-r-${idx}`).value = g;
+                            document.getElementById(`eq-val-r-${idx}`).innerText = (g > 0 ? "+" : "") + parseFloat(g).toFixed(1) + "dB";
+                        }
+                    });
+                }
+
+                if (data.r.limThold) document.getElementById('lim-thold-r').value = data.r.limThold;
+                if (data.r.limAtk) document.getElementById('lim-atk-r').value = data.r.limAtk;
+                if (data.r.limRel) document.getElementById('lim-rel-r').value = data.r.limRel;
+                if (data.r.limRatio) document.getElementById('lim-ratio-r').value = data.r.limRatio;
+            }
+
+            syncAllHardwareSlidersToDSP();
+            drawRealtimePEQCurve();
+        });
+
+        document.getElementById('btn-delete-preset').addEventListener('click', () => {
+            const selectEl = document.getElementById('select-local-preset');
+            const nama = selectEl.value;
+            if (!nama) {
+                alert("Pilih preset yang ingin dihapus terlebih dahulu.");
+                return;
+            }
+            if (confirm(`Apakah Anda yakin ingin menghapus preset "${nama}"?`)) {
+                const presets = dapatkanPresetLokalSemua();
+                delete presets[nama];
+                simpanPresetLokalSemua(presets);
+                perbaruiDaftarPresetLokal();
+                alert("Preset berhasil dihapus.");
+            }
+        });
+    }
+
+    document.getElementById('btn-start-engine').addEventListener('click', () => {
+        initSystemAudio();
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        document.getElementById('init-audio-overlay').style.display = 'none';
+        document.getElementById('main-app').style.filter = 'none';
+        document.getElementById('main-app').style.pointerEvents = 'auto';
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        buildInterfaceAwal();
+        connectUIElements();
+    });
+</script>
+</body>
+</html>
