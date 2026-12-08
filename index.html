@@ -32,10 +32,174 @@
         
         .panel-block { background: var(--bg-strip); padding: 15px; border-radius: 5px; border: 1px solid var(--border-color); position: relative; transition: all 0.3s ease; }
         .player-controls { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-        audio { width: 100%; margin-top: 5px; background: #070a0e; border-radius: 4px; border: 1px solid var(--border-color); }
+        audio { width: 100%; margin-top: 2px; background: #070a0e; border-radius: 4px; border: 1px solid var(--border-color); }
         
         button { background: #262e38; border: 1px solid #3a4756; color: #fff; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; }
         button:hover { background: #3a4756; border-color: var(--accent-blue); }
+
+        /* PLAYLIST STYLING */
+        .playlist-box {
+            background: #070a0e;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 8px;
+            margin-top: 4px;
+        }
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+            border-bottom: 1px solid #1c232a;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .playlist-title {
+            font-size: 0.75rem;
+            color: var(--accent-blue);
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .playlist-transport {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .btn-pl-ctrl {
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            border-radius: 3px;
+            background: #181d24;
+            border: 1px solid #3a4756;
+            color: #fff;
+        }
+        .btn-pl-clear {
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            border-radius: 3px;
+            background: #2b1114;
+            border: 1px solid var(--led-red);
+            color: #ff8585;
+        }
+        .playlist-list {
+            max-height: 185px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-blue) #070a0e;
+        }
+        .playlist-list::-webkit-scrollbar { width: 5px; }
+        .playlist-list::-webkit-scrollbar-thumb { background: var(--accent-blue); border-radius: 3px; }
+        .playlist-empty {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #6e7681;
+            padding: 16px 8px;
+        }
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            background: #111418;
+            border: 1px solid #1c232a;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            color: #c9d1d9;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .playlist-item:hover {
+            background: #1c232c;
+            border-color: #3a4756;
+        }
+        .playlist-item.active {
+            background: #091d24;
+            border-color: var(--accent-blue);
+            color: #fff;
+            font-weight: bold;
+            box-shadow: inset 3px 0 0 var(--accent-green);
+        }
+        .playlist-item-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+            flex: 1;
+        }
+        .playlist-item-idx {
+            color: #6e7681;
+            min-width: 24px;
+            font-size: 0.72rem;
+        }
+        .playlist-item.active .playlist-item-idx {
+            color: var(--accent-green);
+        }
+        .playlist-item-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .btn-pl-remove {
+            background: transparent;
+            border: none;
+            color: #6e7681;
+            padding: 2px 6px;
+            font-size: 0.85rem;
+            line-height: 1;
+        }
+        .btn-pl-remove:hover {
+            background: #3d1418;
+            color: var(--led-red);
+            border: none;
+        }
+
+        /* CHANNEL R SOURCE SELECTOR */
+        .source-routing-box {
+            background: #1a0d15;
+            border: 1px solid rgba(255, 0, 127, 0.45);
+            border-radius: 4px;
+            padding: 8px 10px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .source-routing-label {
+            font-size: 0.72rem;
+            color: #ff80bf;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        .source-btn-group {
+            display: flex;
+            gap: 5px;
+            flex: 1;
+            max-width: 270px;
+        }
+        .btn-src-r {
+            flex: 1;
+            padding: 5px 6px;
+            font-size: 0.72rem;
+            background: #070a0e;
+            border: 1px solid #3a4756;
+            color: #8b9bb4;
+            border-radius: 3px;
+            text-align: center;
+        }
+        .btn-src-r.active {
+            background: var(--accent-pink);
+            color: #fff;
+            border-color: #ff66b3;
+            box-shadow: 0 0 8px rgba(255, 0, 127, 0.6);
+        }
         
         .btn-mute { background: #1a080a; border: 1px solid var(--accent-pink); color: var(--accent-pink); padding: 4px 8px; font-size: 0.75rem; border-radius: 4px; font-weight: bold; }
         .btn-mute.active { background: var(--led-red); color: #fff; border-color: var(--led-red); box-shadow: 0 0 8px var(--led-red); }
@@ -209,13 +373,28 @@
                 <div class="license-countdown active-glow">🚀 PRO AUDIO ENGINE UNLOCKED</div>
             </div>
 
-            <label style="font-weight: bold; color: #fff;">AUDIO & VIDEO TRACK INPUT MANAGEMENT</label>
+            <label style="font-weight: bold; color: #fff;">AUDIO & VIDEO TRACK INPUT MANAGEMENT (MULTI-FILE)</label>
             <div class="player-controls">
-                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                    <input type="file" id="audio-file" accept="audio/*,video/*,.mp3,.webm,.opus,.ogg,.wav,.flac,.m4a,.aac,.mp4,.mkv,.avi,.mov,.3gp" style="flex: 1;">
-                    <button id="btn-loop" style="background: var(--accent-green); color: #000; padding: 4px 10px; border-radius: 4px; font-weight: bold; border: none; font-size: 0.75rem; cursor: pointer;">LOOP: ON</button>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <input type="file" id="audio-file" multiple accept="audio/*,video/*,.mp3,.webm,.opus,.ogg,.wav,.flac,.m4a,.aac,.mp4,.mkv,.avi,.mov,.3gp" style="flex: 1; min-width: 180px;">
+                    <button id="btn-prev-track" class="btn-pl-ctrl" title="Lagu Sebelumnya">⏮ PREV</button>
+                    <button id="btn-next-track" class="btn-pl-ctrl" title="Lagu Berikutnya">NEXT ⏭</button>
+                    <button id="btn-loop" style="background: var(--accent-green); color: #000; padding: 5px 10px; border-radius: 4px; font-weight: bold; border: none; font-size: 0.72rem; cursor: pointer;">PLAYLIST: AUTO</button>
                 </div>
-                <audio id="audio-player" controls loop></audio>
+                <audio id="audio-player" controls></audio>
+
+                <!-- DAFTAR PLAYLIST LAGU INTERAKTIF -->
+                <div class="playlist-box">
+                    <div class="playlist-header">
+                        <span class="playlist-title" id="playlist-count-label">PLAYLIST LAGU (0 TRACK)</span>
+                        <div class="playlist-transport">
+                            <button id="btn-clear-playlist" class="btn-pl-clear">HAPUS LIST</button>
+                        </div>
+                    </div>
+                    <div class="playlist-list" id="playlist-list">
+                        <div class="playlist-empty">Pilih 1 atau banyak lagu di tombol File di atas untuk menampilkan daftar di sini.</div>
+                    </div>
+                </div>
             </div>
             
             <div style="margin-top: 15px;">
@@ -285,7 +464,7 @@
                     <button class="btn-mute" id="mute-ch-l">MUTE</button>
                     <button class="btn-phase" id="phase-ch-l">Ø 180°</button>
                 </div>
-                <div class="channel-spec">SUB / LOW ENGINE</div>
+                <div class="channel-spec">SUB / LOW ENGINE (L+R SUM)</div>
             </div>
             <div class="vu-meter-rack">
                 <div class="vu-top-info">
@@ -365,7 +544,7 @@
                 <div id="peq-sliders-l" style="display: flex; flex-direction: column; gap: 8px;"></div>
             </div>
 
-            <!-- BAGIAN BARU: 31-BAND GEQ CH L -->
+            <!-- BAGIAN 31-BAND GEQ CH L -->
             <div class="eq-container">
                 <div class="eq-header-block">
                     <div class="eq-title">31-Band Graphic EQ (GEQ Matrix L)</div>
@@ -378,7 +557,6 @@
                     <div class="eq-sliders" id="geq-sliders-l" style="min-width: 1100px;"></div>
                 </div>
             </div>
-            <!-- AKHIR BAGIAN BARU -->
 
         </div>
 
@@ -389,8 +567,19 @@
                     <button class="btn-mute" id="mute-ch-r">MUTE</button>
                     <button class="btn-phase" id="phase-ch-r">Ø 180°</button>
                 </div>
-                <div class="channel-spec">MID / HIGH ENGINE</div>
+                <div class="channel-spec" id="ch-r-spec-badge">MID / HIGH (SRC: R)</div>
             </div>
+
+            <!-- PEMILIH SUMBER INPUT CHANNEL R (R, L, ATAU L+R) -->
+            <div class="source-routing-box">
+                <span class="source-routing-label">🎛️ SUMBER INPUT CH R:</span>
+                <div class="source-btn-group">
+                    <button type="button" class="btn-src-r active" data-src="R">R ONLY</button>
+                    <button type="button" class="btn-src-r" data-src="L">L ONLY</button>
+                    <button type="button" class="btn-src-r" data-src="LR">L + R</button>
+                </div>
+            </div>
+
             <div class="vu-meter-rack">
                 <div class="vu-top-info">
                     <span>OUTPUT LEVEL METER</span>
@@ -501,6 +690,12 @@
     const eqFreqsR = [630, 800, '1k', '1.25k', '1.6k', '2k', '2.5k', '3.15k', '4k', '5k', '6.3k', '8k', '10k', '12.5k', '16k'];
     
     let currentMode = "off";
+    let currentSourceR = "R"; // 'R', 'L', atau 'LR'
+
+    // STATE PLAYLIST MULTI-LAGU
+    let playlistTracks = []; // Array of { name: string, url: string }
+    let currentTrackIndex = -1;
+    let playlistLoopMode = "auto"; // 'auto' (lanjut lagu berikutnya & ulang playlist) | 'one' (ulang 1 lagu terus)
 
     const muteState = {
         l: { ch: false, hpfByp: false, hpfMute: false, lpfByp: false, lpfMute: false, eq: false, geq: false, phase: false, limMute: false },
@@ -508,6 +703,7 @@
     };
 
     let audioCtx = null, audioSource = null, masterGainNode = null, nodeL = null, nodeR = null;
+    let routeRFromL = null, routeRFromR = null; // Matrix Gain Node untuk routing Channel R
     let internalGenNode = null; 
     let globalRenderReqId = null;
     const clipTimers = {}; 
@@ -618,6 +814,134 @@
     }
 
     const audioPlayer = document.getElementById('audio-player');
+
+    // FUNGSI PENGELOLA PLAYLIST DI LAYAR
+    function renderPlaylistUI() {
+        const listEl = document.getElementById('playlist-list');
+        const countEl = document.getElementById('playlist-count-label');
+        if (!listEl || !countEl) return;
+
+        countEl.innerText = `PLAYLIST LAGU (${playlistTracks.length} TRACK)`;
+
+        if (playlistTracks.length === 0) {
+            listEl.innerHTML = '<div class="playlist-empty">Pilih 1 atau banyak lagu di tombol File di atas untuk menampilkan daftar di sini.</div>';
+            return;
+        }
+
+        listEl.innerHTML = '';
+        playlistTracks.forEach((track, idx) => {
+            const item = document.createElement('div');
+            item.className = 'playlist-item' + (idx === currentTrackIndex ? ' active' : '');
+            
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'playlist-item-info';
+
+            const idxSpan = document.createElement('span');
+            idxSpan.className = 'playlist-item-idx';
+            idxSpan.innerText = idx === currentTrackIndex ? '▶' : `${idx + 1}.`;
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'playlist-item-name';
+            nameSpan.innerText = track.name;
+            nameSpan.title = track.name;
+
+            infoDiv.appendChild(idxSpan);
+            infoDiv.appendChild(nameSpan);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-pl-remove';
+            delBtn.innerText = '✕';
+            delBtn.title = 'Hapus dari playlist';
+            delBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                removeTrackFromPlaylist(idx);
+            });
+
+            item.appendChild(infoDiv);
+            item.appendChild(delBtn);
+
+            item.addEventListener('click', () => {
+                playTrackAtIndex(idx);
+            });
+
+            listEl.appendChild(item);
+        });
+
+        const activeItem = listEl.querySelector('.playlist-item.active');
+        if (activeItem) {
+            activeItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+    }
+
+    function playTrackAtIndex(index) {
+        if (index < 0 || index >= playlistTracks.length) return;
+        currentTrackIndex = index;
+        audioPlayer.src = playlistTracks[index].url;
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        audioPlayer.play().catch(err => console.log("Autoplay notice:", err));
+        renderPlaylistUI();
+    }
+
+    function removeTrackFromPlaylist(index) {
+        if (index < 0 || index >= playlistTracks.length) return;
+        URL.revokeObjectURL(playlistTracks[index].url);
+        playlistTracks.splice(index, 1);
+
+        if (playlistTracks.length === 0) {
+            currentTrackIndex = -1;
+            audioPlayer.pause();
+            audioPlayer.removeAttribute('src');
+            audioPlayer.load();
+        } else if (index === currentTrackIndex) {
+            const nextIdx = index < playlistTracks.length ? index : 0;
+            playTrackAtIndex(nextIdx);
+            return;
+        } else if (index < currentTrackIndex) {
+            currentTrackIndex--;
+        }
+        renderPlaylistUI();
+    }
+
+    function clearAllPlaylist() {
+        playlistTracks.forEach(t => URL.revokeObjectURL(t.url));
+        playlistTracks = [];
+        currentTrackIndex = -1;
+        audioPlayer.pause();
+        audioPlayer.removeAttribute('src');
+        audioPlayer.load();
+        renderPlaylistUI();
+    }
+
+    // FUNGSI ROUTING INPUT CHANNEL R (R ONLY, L ONLY, ATAU L+R)
+    function applyChannelRSource(srcMode) {
+        currentSourceR = srcMode;
+
+        document.querySelectorAll('.btn-src-r').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-src') === srcMode);
+        });
+
+        const badge = document.getElementById('ch-r-spec-badge');
+        if (badge) {
+            badge.innerText = `MID / HIGH (SRC: ${srcMode === 'LR' ? 'L+R' : srcMode})`;
+        }
+
+        if (!audioCtx || !routeRFromL || !routeRFromR) return;
+        const t = audioCtx.currentTime;
+
+        if (srcMode === 'R') {
+            routeRFromL.gain.setTargetAtTime(0.0, t, 0.015);
+            routeRFromR.gain.setTargetAtTime(1.0, t, 0.015);
+        } else if (srcMode === 'L') {
+            routeRFromL.gain.setTargetAtTime(1.0, t, 0.015);
+            routeRFromR.gain.setTargetAtTime(0.0, t, 0.015);
+        } else if (srcMode === 'LR') {
+            routeRFromL.gain.setTargetAtTime(0.5, t, 0.015);
+            routeRFromR.gain.setTargetAtTime(0.5, t, 0.015);
+        }
+    }
 
     class DLMSChannelEngine {
         constructor(context, type) {
@@ -995,7 +1319,6 @@
         ctxRender.stroke();
     }
 
-    // MODIFIKASI: Menambahkan parameter latencyHint: 'interactive'
     function initSystemAudio() {
         if (audioCtx) return; 
         audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
@@ -1012,17 +1335,32 @@
         nodeR = new DLMSChannelEngine(audioCtx, 'R');
 
         masterGainNode.connect(splitter);
-        const lowSumNode = audioCtx.createGain(); lowSumNode.gain.setValueAtTime(0.5, audioCtx.currentTime); 
 
-        splitter.connect(lowSumNode, 0); splitter.connect(lowSumNode, 1); 
-        lowSumNode.connect(nodeL.gainNode); splitter.connect(nodeR.gainNode, 1); 
+        // Channel L: Selalu Mono Sum (L + R) untuk Sub Bass
+        const lowSumNode = audioCtx.createGain();
+        lowSumNode.gain.setValueAtTime(0.5, audioCtx.currentTime); 
+        splitter.connect(lowSumNode, 0);
+        splitter.connect(lowSumNode, 1); 
+        lowSumNode.connect(nodeL.gainNode);
 
-        nodeL.limiter.connect(merger, 0, 0); nodeR.limiter.connect(merger, 0, 1);
+        // Channel R: Matrix Input Selectable (R Only, L Only, atau L+R Sum)
+        routeRFromL = audioCtx.createGain();
+        routeRFromR = audioCtx.createGain();
+        splitter.connect(routeRFromL, 0);
+        splitter.connect(routeRFromR, 1);
+        routeRFromL.connect(nodeR.gainNode);
+        routeRFromR.connect(nodeR.gainNode);
+        applyChannelRSource(currentSourceR);
+
+        nodeL.limiter.connect(merger, 0, 0);
+        nodeR.limiter.connect(merger, 0, 1);
         merger.connect(audioCtx.destination);
 
-        audioSource = audioCtx.createMediaElementSource(audioPlayer); audioSource.connect(masterGainNode);
+        audioSource = audioCtx.createMediaElementSource(audioPlayer);
+        audioSource.connect(masterGainNode);
 
-        applyCurrentMode(); syncAllHardwareSlidersToDSP();
+        applyCurrentMode();
+        syncAllHardwareSlidersToDSP();
         drawRealtimePEQCurve();
         
         if(!globalRenderReqId) {
@@ -1169,7 +1507,6 @@
         globalRenderReqId = requestAnimationFrame(processRealtimeVUMeters);        
     }
 
-    // MODIFIKASI: Mengaktifkan Echo Cancellation dan Noise Suppression untuk mic/line in
     async function toggleMic() {
         const btn = document.getElementById('btn-mic-toggle');
         const status = document.getElementById('mic-status');
@@ -1181,11 +1518,11 @@
                 
                 micStream = await navigator.mediaDevices.getUserMedia({
                     audio: {
-                        echoCancellation: true,    // Mengurangi reverb dan feedback
-                        noiseSuppression: true,    // Mengurangi noise peka
+                        echoCancellation: true,
+                        noiseSuppression: true,
                         autoGainControl: false,
-                        channelCount: 1,           // Memaksa input mono agar lebih ringan
-                        latency: 0                 // Meminta delay seminimal mungkin ke perangkat keras
+                        channelCount: 1,
+                        latency: 0
                     }
                 });
 
@@ -1228,6 +1565,14 @@
     }
 
     function connectUIElements() {
+        // Tombol Pilihan Sumber Input Channel R (R ONLY, L ONLY, L + R)
+        document.querySelectorAll('.btn-src-r').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedSrc = this.getAttribute('data-src');
+                applyChannelRSource(selectedSrc);
+            });
+        });
+
         document.getElementById('btn-mic-toggle').addEventListener('click', toggleMic);
         document.getElementById('mic-gain').addEventListener('input', (e) => {
             if (micGainNode) {
@@ -1424,30 +1769,72 @@
             if (nodeR) nodeR.updateEQGains();
         });
 
+        // EVENT INPUT MULTI-FILE UNTUK PLAYLIST
         const audioFileInput = document.getElementById('audio-file');
         audioFileInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) {
-                const fileURL = URL.createObjectURL(file);
-                audioPlayer.src = fileURL;
-                if (audioCtx && audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-                audioPlayer.play().catch(err => console.log("Autoplay notice:", err));
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) return;
+
+            const wasEmpty = playlistTracks.length === 0;
+            files.forEach(file => {
+                playlistTracks.push({
+                    name: file.name,
+                    url: URL.createObjectURL(file)
+                });
+            });
+
+            renderPlaylistUI();
+
+            if (wasEmpty) {
+                playTrackAtIndex(0);
+            }
+            // Reset nilai input agar bisa menambah file yang sama lagi jika diperlukan
+            audioFileInput.value = '';
+        });
+
+        // TOMBOL PREV, NEXT, CLEAR PLAYLIST & AUTO-NEXT SAAT LAGU SELESAI
+        document.getElementById('btn-prev-track').addEventListener('click', () => {
+            if (playlistTracks.length === 0) return;
+            const prevIdx = (currentTrackIndex - 1 + playlistTracks.length) % playlistTracks.length;
+            playTrackAtIndex(prevIdx);
+        });
+
+        document.getElementById('btn-next-track').addEventListener('click', () => {
+            if (playlistTracks.length === 0) return;
+            const nextIdx = (currentTrackIndex + 1) % playlistTracks.length;
+            playTrackAtIndex(nextIdx);
+        });
+
+        document.getElementById('btn-clear-playlist').addEventListener('click', () => {
+            if (playlistTracks.length === 0) return;
+            clearAllPlaylist();
+        });
+
+        audioPlayer.addEventListener('ended', () => {
+            if (playlistTracks.length === 0) return;
+            if (playlistLoopMode === 'one') {
+                audioPlayer.currentTime = 0;
+                audioPlayer.play().catch(() => {});
+            } else {
+                const nextIdx = (currentTrackIndex + 1) % playlistTracks.length;
+                playTrackAtIndex(nextIdx);
             }
         });
 
         const btnLoop = document.getElementById('btn-loop');
         btnLoop.addEventListener('click', () => {
-            audioPlayer.loop = !audioPlayer.loop;
-            if (audioPlayer.loop) {
-                btnLoop.innerText = "LOOP: ON";
-                btnLoop.style.background = "var(--accent-green)";
+            if (playlistLoopMode === 'auto') {
+                playlistLoopMode = 'one';
+                audioPlayer.loop = true;
+                btnLoop.innerText = "LOOP: 1 LAGU";
+                btnLoop.style.background = "var(--accent-blue)";
                 btnLoop.style.color = "#000";
             } else {
-                btnLoop.innerText = "LOOP: OFF";
-                btnLoop.style.background = "#262e38";
-                btnLoop.style.color = "#fff";
+                playlistLoopMode = 'auto';
+                audioPlayer.loop = false;
+                btnLoop.innerText = "PLAYLIST: AUTO";
+                btnLoop.style.background = "var(--accent-green)";
+                btnLoop.style.color = "#000";
             }
         });
 
@@ -1481,6 +1868,7 @@
                     limRatio: document.getElementById('lim-ratio-l').value
                 },
                 r: {
+                    inputSource: currentSourceR,
                     gain: document.getElementById('gain-r').value,
                     delay: document.getElementById('delay-r').value,
                     echoFeedback: document.getElementById('echo-feedback-r').value,
@@ -1564,6 +1952,7 @@
             }
 
             if (data.r) {
+                applyChannelRSource(data.r.inputSource || 'R');
                 document.getElementById('gain-r').value = data.r.gain;
                 document.getElementById('gain-disp-r').innerText = parseFloat(data.r.gain).toFixed(1) + " dB";
                 document.getElementById('delay-r').value = data.r.delay;
