@@ -78,51 +78,6 @@
             background: var(--accent-green);
             color: #000;
         }
-
-        /* TOMBOL MODE PEMUTARAN: SEKALI PUTAR | LOOP | URUT */
-        .playmode-group {
-            display: flex;
-            gap: 4px;
-            align-items: center;
-            background: #040608;
-            padding: 3px;
-            border: 1px solid #262e38;
-            border-radius: 4px;
-            flex-wrap: wrap;
-        }
-        .btn-playmode {
-            padding: 5px 9px;
-            font-size: 0.7rem;
-            border-radius: 3px;
-            background: #111418;
-            border: 1px solid #2c3540;
-            color: #8b9bb4;
-            font-weight: bold;
-            letter-spacing: 0.3px;
-        }
-        .btn-playmode:hover {
-            color: #fff;
-            border-color: #58a6ff;
-        }
-        .btn-playmode.active[data-playmode="sekali"] {
-            background: var(--accent-blue);
-            color: #000;
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 8px rgba(0, 236, 255, 0.5);
-        }
-        .btn-playmode.active[data-playmode="loop"] {
-            background: var(--accent-pink);
-            color: #fff;
-            border-color: #ff66b3;
-            box-shadow: 0 0 8px rgba(255, 0, 127, 0.55);
-        }
-        .btn-playmode.active[data-playmode="urut"] {
-            background: var(--accent-green);
-            color: #000;
-            border-color: var(--accent-green);
-            box-shadow: 0 0 8px rgba(57, 255, 20, 0.5);
-        }
-
         .playlist-box {
             background: #070a0e;
             border: 1px solid var(--border-color);
@@ -179,7 +134,7 @@
             color: #fff;
         }
         .btn-pl-clear {
-            padding: 5px 9px;
+            padding: 4px 8px;
             font-size: 0.7rem;
             border-radius: 3px;
             background: #2b1114;
@@ -320,20 +275,6 @@
         .btn-echo { background: #071409; border: 1px solid var(--accent-green); color: var(--accent-green); padding: 4px 8px; font-size: 0.75rem; border-radius: 4px; font-weight: bold; }
         .btn-echo.active { background: #1b4d22; color: var(--accent-green); border-color: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
 
-        .btn-delay-zero {
-            background: #23111c;
-            border: 1px solid var(--accent-pink);
-            color: #ff80bf;
-            padding: 3px 7px;
-            font-size: 0.68rem;
-            border-radius: 3px;
-            font-weight: bold;
-        }
-        .btn-delay-zero:hover {
-            background: var(--accent-pink);
-            color: #fff;
-        }
-
         .mode-container { display: flex; gap: 10px; margin-top: 10px; }
         .btn-mode { flex: 1; text-align: center; font-size: 0.75rem; padding: 10px; border: 1px solid var(--border-color); background: #070a0e; color: #8b9bb4; font-weight: bold; }
         .btn-mode.active[data-mode="lowcut"] { background: #ff4500; color: #fff; border-color: #ff4500; }
@@ -369,12 +310,9 @@
         .vu-scale { display: flex; justify-content: space-between; font-size: 0.65rem; color: #4f5b66; margin-top: 4px; padding: 0 2px; font-weight: bold; }
 
         .control-row { display: grid; grid-template-columns: 110px 1fr 70px; align-items: center; margin-bottom: 10px; gap: 10px; position: relative; }
-        .control-row.with-reset { grid-template-columns: 105px 1fr 48px 65px; }
         .control-row.with-mute { grid-template-columns: 110px 1fr 50px 50px 85px; }
         @media (max-width: 600px) {
             .control-row { grid-template-columns: 1fr; gap: 5px; }
-            .control-row.with-reset { grid-template-columns: 1fr auto auto; }
-            .control-row.with-reset > label { grid-column: span 3; }
             .control-row.with-mute { grid-template-columns: 1fr 1fr 1fr; }
             .control-row.with-mute > label { grid-column: span 3; }
             .control-row.with-mute > input[type="range"] { grid-column: span 3; }
@@ -491,12 +429,13 @@
     <div class="master-grid">
         <div class="panel-block">
             <div class="license-box">
-                <div class="license-countdown active-glow">🚀 PRO AUDIO ENGINE UNLOCKED (ZERO-RINGING DSP)</div>
+                <div class="license-countdown active-glow">🚀 PRO AUDIO ENGINE UNLOCKED</div>
             </div>
 
             <label style="font-weight: bold; color: #fff;">AUDIO & VIDEO TRACK INPUT MANAGEMENT (UNLIMITED / 400+ PLAYLIST)</label>
             <div class="player-controls">
                 <div class="file-picker-row">
+                    <!-- Input tersembunyi untuk Multi-File & Folder -->
                     <input type="file" id="audio-file" multiple accept="audio/*,video/*,.mp3,.webm,.opus,.ogg,.wav,.flac,.m4a,.aac,.mp4,.mkv,.avi,.mov,.3gp" style="display: none;">
                     <input type="file" id="audio-folder" webkitdirectory directory multiple style="display: none;">
 
@@ -504,20 +443,14 @@
                     <button type="button" id="btn-trigger-folder" class="btn-pick-folder">📁 PILIH FOLDER</button>
                     <button type="button" id="btn-prev-track" class="btn-pl-ctrl" title="Lagu Sebelumnya">⏮ PREV</button>
                     <button type="button" id="btn-next-track" class="btn-pl-ctrl" title="Lagu Berikutnya">NEXT ⏭</button>
-
-                    <!-- MODE PEMUTARAN LENGKAP: SEKALI PUTAR | LOOP | URUT -->
-                    <div class="playmode-group" role="group" aria-label="Mode Pemutaran Playlist">
-                        <button type="button" class="btn-playmode" data-playmode="sekali" title="Putar 1 lagu sekali lalu berhenti">1X SEKALI PUTAR</button>
-                        <button type="button" class="btn-playmode" data-playmode="loop" title="Ulangi 1 lagu terus-menerus">🔁 LOOP</button>
-                        <button type="button" class="btn-playmode active" data-playmode="urut" title="Putar semua lagu berurutan">⏭ URUT</button>
-                    </div>
+                    <button type="button" id="btn-loop" style="background: var(--accent-green); color: #000; padding: 6px 10px; border-radius: 4px; font-weight: bold; border: none; font-size: 0.72rem; cursor: pointer;">PLAYLIST: AUTO</button>
                 </div>
                 <audio id="audio-player" controls></audio>
 
                 <!-- DAFTAR PLAYLIST LAGU INTERAKTIF (KAPASITAS 400+ LAGU) -->
                 <div class="playlist-box">
                     <div class="playlist-header">
-                        <span class="playlist-title" id="playlist-count-label">PLAYLIST LAGU (0 TRACK) • MODE: URUT</span>
+                        <span class="playlist-title" id="playlist-count-label">PLAYLIST LAGU (0 TRACK)</span>
                         <div class="playlist-transport">
                             <button type="button" id="btn-clear-playlist" class="btn-pl-clear">HAPUS SEMUA</button>
                         </div>
@@ -727,13 +660,7 @@
             </div>
             <div class="control-row"><label>Fader Gain</label><input type="range" id="gain-r" min="-40" max="12" step="0.5" value="0"><span class="val-disp" id="gain-disp-r">0.0 dB</span></div>
             
-            <!-- TIME DELAY DIKUNCI PERSIS DI 0.0 MS SEBELUM DIATUR -->
-            <div class="control-row with-reset panel-block delay-highlight">
-                <label style="color: var(--accent-pink); font-weight: bold;">TIME DELAY</label>
-                <input type="range" id="delay-r" min="0" max="50" step="0.1" value="0" autocomplete="off">
-                <button type="button" id="btn-reset-delay-r" class="btn-delay-zero" title="Set ke 0.0 ms">0 ms</button>
-                <span class="val-disp" id="delay-disp-r" style="color: var(--accent-pink);">0.0 ms</span>
-            </div>
+            <div class="control-row panel-block delay-highlight"><label style="color: var(--accent-pink); font-weight: bold;">TIME DELAY</label><input type="range" id="delay-r" min="0" max="50" step="0.1" value="0"><span class="val-disp" id="delay-disp-r" style="color: var(--accent-pink);">0.0 ms</span></div>
             
             <div class="control-row panel-block echo-block" style="border: 1px solid rgba(57, 255, 20, 0.3); background: #0c140f; gap:5px;">
                 <label style="color: var(--accent-green); font-weight: bold; font-size:0.75rem;">Echo Fback</label>
@@ -833,12 +760,11 @@
     let currentSourceR = "R";
 
     // STATE PLAYLIST KAPASITAS TINGGI (400+ LAGU) - LAZY BLOB URL UNTUK HEMAT RAM
-    let playlistTracks = [];
+    let playlistTracks = []; // Array of { name: string, file: File }
     let currentTrackIndex = -1;
     let activeBlobUrl = null;
     let playlistSearchQuery = "";
-    // Mode pemutaran: 'sekali' (1x putar lalu stop) | 'loop' (ulang 1 lagu) | 'urut' (putar berurutan)
-    let playlistPlayMode = "urut";
+    let playlistLoopMode = "auto";
 
     const ALLOWED_MEDIA_EXT = /\.(mp3|webm|opus|ogg|wav|flac|m4a|aac|mp4|mkv|avi|mov|3gp)$/i;
 
@@ -854,37 +780,6 @@
     const clipTimers = {}; 
 
     const calculateGain = (db) => Math.pow(10, db / 20);
-
-    function enforceZeroTimeDelayDefault() {
-        const delaySlider = document.getElementById('delay-r');
-        const delayDisp = document.getElementById('delay-disp-r');
-        if (delaySlider) delaySlider.value = "0";
-        if (delayDisp) delayDisp.innerText = "0.0 ms";
-        if (nodeR) {
-            if (nodeR.delayNode && audioCtx) {
-                nodeR.delayNode.delayTime.cancelScheduledValues(audioCtx.currentTime);
-                nodeR.delayNode.delayTime.setValueAtTime(0, audioCtx.currentTime);
-            }
-            nodeR.rebuildSignalChain();
-        }
-    }
-
-    function getPlayModeLabelText() {
-        if (playlistPlayMode === 'sekali') return 'SEKALI PUTAR';
-        if (playlistPlayMode === 'loop') return 'LOOP (ULANG 1)';
-        return 'URUT';
-    }
-
-    function setPlaylistPlayMode(mode) {
-        playlistPlayMode = mode;
-        document.querySelectorAll('.btn-playmode').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-playmode') === mode);
-        });
-        if (audioPlayer) {
-            audioPlayer.loop = (mode === 'loop');
-        }
-        renderPlaylistUI();
-    }
 
     function buildInterfaceAwal() {
         const vuBarL = document.getElementById('vu-l');
@@ -978,8 +873,6 @@
             }
         }
 
-        enforceZeroTimeDelayDefault();
-        setPlaylistPlayMode('urut');
         perbaruiDaftarPresetLokal(); 
         
         let resizeTimer;
@@ -999,12 +892,11 @@
         const countEl = document.getElementById('playlist-count-label');
         if (!listEl || !countEl) return;
 
-        const modeText = getPlayModeLabelText();
         const total = playlistTracks.length;
         if (currentTrackIndex >= 0 && total > 0) {
-            countEl.innerText = `PLAYING: ${currentTrackIndex + 1} / ${total} TRACK • MODE: ${modeText}`;
+            countEl.innerText = `PLAYING: ${currentTrackIndex + 1} / ${total} TRACK`;
         } else {
-            countEl.innerText = `PLAYLIST LAGU (${total} TRACK) • MODE: ${modeText}`;
+            countEl.innerText = `PLAYLIST LAGU (${total} TRACK)`;
         }
 
         if (total === 0) {
@@ -1072,6 +964,7 @@
         });
         if (files.length === 0) return;
 
+        // Urutkan nama file secara natural (1, 2, 10...) jika memilih folder
         files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
 
         const wasEmpty = playlistTracks.length === 0;
@@ -1093,6 +986,7 @@
         if (index < 0 || index >= playlistTracks.length) return;
         currentTrackIndex = index;
 
+        // Hapus Blob URL lagu sebelumnya dari RAM agar tetap ringan untuk 400+ lagu
         if (activeBlobUrl) {
             URL.revokeObjectURL(activeBlobUrl);
             activeBlobUrl = null;
@@ -1100,7 +994,6 @@
 
         activeBlobUrl = URL.createObjectURL(playlistTracks[index].file);
         audioPlayer.src = activeBlobUrl;
-        audioPlayer.loop = (playlistPlayMode === 'loop');
 
         if (audioCtx && audioCtx.state === 'suspended') {
             audioCtx.resume();
@@ -1178,222 +1071,79 @@
 
     class DLMSChannelEngine {
         constructor(context, type) {
-            this.ctx = context;
-            this.type = type;
-            this.chKey = type.toLowerCase();
+            this.ctx = context; this.type = type;
+            this.gainNode = this.ctx.createGain(); this.phaseNode = this.ctx.createGain();
+            this.currentGainVal = 1.0; 
 
-            // 1. Gain & Polarity/Phase Invert (180 deg)
-            this.gainNode = this.ctx.createGain();
-            this.phaseNode = this.ctx.createGain();
-            this.phaseNode.gain.value = 1.0;
-            this.currentGainVal = 1.0;
+            this.delayNode = null; this.echoDelayNode = null; this.echoFeedbackNode = null; this.echoDryNode = null; this.echoWetNode = null;
+            this.modeFilter = this.ctx.createBiquadFilter(); this.modeFilter.type = "peaking"; 
 
-            // 2. Time Delay & Echo Nodes (khusus Channel R, di-bypass penuh saat 0 ms / OFF)
-            this.delayNode = null;
-            this.echoDelayNode = null;
-            this.echoFeedbackNode = null;
-            this.echoDryNode = null;
-            this.echoWetNode = null;
-            this.echoMergeNode = null;
+            this.hpf1 = this.ctx.createBiquadFilter(); this.hpf1.type = 'allpass';
+            this.hpf2 = this.ctx.createBiquadFilter(); this.hpf2.type = 'allpass';
+            this.hpf3 = this.ctx.createBiquadFilter(); this.hpf3.type = 'allpass';
+            this.hpf4 = this.ctx.createBiquadFilter(); this.hpf4.type = 'allpass';
+            
+            this.lpf1 = this.ctx.createBiquadFilter(); this.lpf1.type = 'allpass';
+            this.lpf2 = this.ctx.createBiquadFilter(); this.lpf2.type = 'allpass';
+            this.lpf3 = this.ctx.createBiquadFilter(); this.lpf3.type = 'allpass';
+            this.lpf4 = this.ctx.createBiquadFilter(); this.lpf4.type = 'allpass';
+
+            this.gainNode.connect(this.phaseNode);
 
             if (this.type === 'R') {
-                this.delayNode = this.ctx.createDelay(1.0);
-                this.delayNode.delayTime.value = 0.0;
+                this.delayNode = this.ctx.createDelay(1.0); this.delayNode.delayTime.value = 0.0;
+                this.echoDelayNode = this.ctx.createDelay(1.0); this.echoDelayNode.delayTime.value = 0.280; 
+                this.echoFeedbackNode = this.ctx.createGain(); this.echoFeedbackNode.gain.value = 0.40; 
+                this.echoDryNode = this.ctx.createGain(); this.echoWetNode = this.ctx.createGain();
+                this.echoDryNode.gain.value = 1.0; this.echoWetNode.gain.value = 0.0;
 
-                this.echoDelayNode = this.ctx.createDelay(1.0);
-                this.echoDelayNode.delayTime.value = 0.280;
-                this.echoFeedbackNode = this.ctx.createGain();
-                this.echoFeedbackNode.gain.value = 0.0;
-                this.echoDryNode = this.ctx.createGain();
-                this.echoDryNode.gain.value = 1.0;
-                this.echoWetNode = this.ctx.createGain();
-                this.echoWetNode.gain.value = 0.0;
-                this.echoMergeNode = this.ctx.createGain();
-                this.echoMergeNode.gain.value = 1.0;
+                this.phaseNode.connect(this.delayNode);
+                this.delayNode.connect(this.echoDryNode); this.delayNode.connect(this.echoDelayNode);
+                this.echoDelayNode.connect(this.echoFeedbackNode); this.echoFeedbackNode.connect(this.echoDelayNode); 
+                this.echoDelayNode.connect(this.echoWetNode);
+                this.echoDryNode.connect(this.modeFilter); this.echoWetNode.connect(this.modeFilter);
+            } else {
+                this.phaseNode.connect(this.modeFilter);
             }
 
-            // 3. Sub Bass Mode Filter (hanya disambungkan saat mode aktif)
-            this.modeFilter = this.ctx.createBiquadFilter();
-            this.modeFilter.type = "peaking";
+            this.modeFilter.connect(this.hpf1); this.hpf1.connect(this.hpf2);
+            this.hpf2.connect(this.hpf3); this.hpf3.connect(this.hpf4);
+            this.hpf4.connect(this.lpf1); this.lpf1.connect(this.lpf2);
+            this.lpf2.connect(this.lpf3); this.lpf3.connect(this.lpf4);
 
-            // 4. Crossover Filters (4-stage HPF + 4-stage LPF, HANYA disambungkan sesuai slope aktif!)
-            this.hpfStages = [
-                this.ctx.createBiquadFilter(),
-                this.ctx.createBiquadFilter(),
-                this.ctx.createBiquadFilter(),
-                this.ctx.createBiquadFilter()
-            ];
-            this.hpfStages.forEach(f => { f.type = 'highpass'; });
-
-            this.lpfStages = [
-                this.ctx.createBiquadFilter(),
-                this.ctx.createBiquadFilter(),
-                this.ctx.createBiquadFilter(),
-                this.ctx.createBiquadFilter()
-            ];
-            this.lpfStages.forEach(f => { f.type = 'lowpass'; });
-
-            // Gain khusus untuk MUTE filter tanpa memutar frekuensi ke 0 Hz (bebas filter ringing)
-            this.filterMuteNode = this.ctx.createGain();
-            this.filterMuteNode.gain.value = 1.0;
-
-            // 5. EQ Banks (hanya band dengan gain != 0 dB yang masuk jalur sinyal -> nol ringing!)
             this.eqFilters = [];
             this.geqFiltersL = [];
+            let lastNode = this.lpf4; 
 
             if (this.type === 'L') {
                 for (let i = 0; i < peqDefaultsL.length; i++) {
-                    const eq = this.ctx.createBiquadFilter();
-                    eq.type = 'peaking';
-                    eq.frequency.value = peqDefaultsL[i].f;
-                    eq.Q.value = peqDefaultsL[i].q;
-                    eq.gain.value = peqDefaultsL[i].g;
-                    this.eqFilters.push(eq);
+                    const eq = this.ctx.createBiquadFilter(); eq.type = 'peaking';
+                    eq.frequency.value = peqDefaultsL[i].f; eq.Q.value = peqDefaultsL[i].q; eq.gain.value = peqDefaultsL[i].g;
+                    this.eqFilters.push(eq); lastNode.connect(eq); lastNode = eq;
                 }
+                
                 geqFreqsL.forEach((f) => {
                     let actualFreq = (typeof f === 'string' && f.includes('k')) ? parseFloat(f) * 1000 : parseFloat(f);
-                    const eq = this.ctx.createBiquadFilter();
-                    eq.type = 'peaking';
-                    eq.frequency.value = actualFreq;
-                    eq.Q.value = 4.3;
-                    eq.gain.value = 0;
-                    this.geqFiltersL.push(eq);
+                    const eq = this.ctx.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = actualFreq; eq.Q.value = 4.3; eq.gain.value = 0;
+                    this.geqFiltersL.push(eq); lastNode.connect(eq); lastNode = eq;
                 });
             } else {
                 eqFreqsR.forEach((f) => {
                     let actualFreq = (typeof f === 'string' && f.includes('k')) ? parseFloat(f) * 1000 : parseFloat(f);
-                    const eq = this.ctx.createBiquadFilter();
-                    eq.type = 'peaking';
-                    eq.frequency.value = actualFreq;
-                    eq.Q.value = 1.8;
-                    eq.gain.value = 0;
-                    this.eqFilters.push(eq);
+                    const eq = this.ctx.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = actualFreq; eq.Q.value = 1.8; eq.gain.value = 0;
+                    this.eqFilters.push(eq); lastNode.connect(eq); lastNode = eq;
                 });
             }
 
-            // 6. Analyser & Limiter Output
-            this.limiter = this.ctx.createDynamicsCompressor();
-            this.limiter.knee.value = 0;
-
-            this.analyser = this.ctx.createAnalyser();
-            this.analyser.fftSize = 64;
-
+            this.limiter = this.ctx.createDynamicsCompressor(); this.limiter.knee.value = 0; 
+            this.analyser = this.ctx.createAnalyser(); this.analyser.fftSize = 64;
+            
             this.spectrumAnalyser = this.ctx.createAnalyser();
             this.spectrumAnalyser.fftSize = 8192;
             this.spectrumAnalyser.smoothingTimeConstant = 0.85;
+            this.phaseNode.connect(this.spectrumAnalyser); 
 
-            // Bangun jalur sinyal awal yang bersih tanpa dummy allpass
-            this.rebuildSignalChain();
-        }
-
-        // MEMBANGUN ULANG JALUR SINYAL SECARA DINAMIS (TRUE BYPASS UNTUK NODE TIDAK TERPAKAI)
-        rebuildSignalChain() {
-            if (!this.ctx) return;
-
-            const safeDisconnect = (node) => {
-                if (!node) return;
-                try { node.disconnect(); } catch (e) {}
-            };
-
-            safeDisconnect(this.gainNode);
-            safeDisconnect(this.phaseNode);
-            safeDisconnect(this.delayNode);
-            safeDisconnect(this.echoDelayNode);
-            safeDisconnect(this.echoFeedbackNode);
-            safeDisconnect(this.echoDryNode);
-            safeDisconnect(this.echoWetNode);
-            safeDisconnect(this.echoMergeNode);
-            safeDisconnect(this.modeFilter);
-            this.hpfStages.forEach(safeDisconnect);
-            this.lpfStages.forEach(safeDisconnect);
-            safeDisconnect(this.filterMuteNode);
-            this.eqFilters.forEach(safeDisconnect);
-            this.geqFiltersL.forEach(safeDisconnect);
-            safeDisconnect(this.analyser);
-
-            this.gainNode.connect(this.phaseNode);
-            this.phaseNode.connect(this.spectrumAnalyser);
-
-            let cursor = this.phaseNode;
-
-            if (this.type === 'R') {
-                const delayEl = document.getElementById('delay-r');
-                const delayMs = delayEl ? parseFloat(delayEl.value) : 0;
-
-                if (delayMs > 0 && this.delayNode) {
-                    cursor.connect(this.delayNode);
-                    cursor = this.delayNode;
-                }
-
-                if (muteState.r.echo && this.echoDelayNode && this.echoFeedbackNode && this.echoDryNode && this.echoWetNode && this.echoMergeNode) {
-                    cursor.connect(this.echoDryNode);
-                    cursor.connect(this.echoDelayNode);
-                    this.echoDelayNode.connect(this.echoFeedbackNode);
-                    this.echoFeedbackNode.connect(this.echoDelayNode);
-                    this.echoDelayNode.connect(this.echoWetNode);
-                    this.echoDryNode.connect(this.echoMergeNode);
-                    this.echoWetNode.connect(this.echoMergeNode);
-                    cursor = this.echoMergeNode;
-                }
-            }
-
-            const isModeActive = (this.type === 'L' && currentMode !== 'off') || (this.type === 'R' && currentMode === 'lowcut');
-            if (isModeActive) {
-                cursor.connect(this.modeFilter);
-                cursor = this.modeFilter;
-            }
-
-            const slopeEl = document.getElementById(`slope-${this.chKey}`);
-            const slopeType = slopeEl ? slopeEl.value : 'lr24';
-            const stageCount = slopeType.includes('48') ? 4 : (slopeType.includes('24') ? 2 : 1);
-
-            if (!muteState[this.chKey].hpfByp) {
-                for (let i = 0; i < stageCount; i++) {
-                    cursor.connect(this.hpfStages[i]);
-                    cursor = this.hpfStages[i];
-                }
-            }
-
-            if (!muteState[this.chKey].lpfByp) {
-                for (let i = 0; i < stageCount; i++) {
-                    cursor.connect(this.lpfStages[i]);
-                    cursor = this.lpfStages[i];
-                }
-            }
-
-            cursor.connect(this.filterMuteNode);
-            cursor = this.filterMuteNode;
-
-            if (!muteState[this.chKey].eq) {
-                this.eqFilters.forEach((eq, idx) => {
-                    let gVal = 0;
-                    if (this.chKey === 'l') {
-                        const gEl = document.getElementById(`peq-g-l-${idx}`);
-                        gVal = gEl ? parseFloat(gEl.value) : 0;
-                    } else {
-                        const sEl = document.getElementById(`eq-r-${idx}`);
-                        gVal = sEl ? parseFloat(sEl.value) : 0;
-                    }
-                    if (Math.abs(gVal) > 0.01) {
-                        cursor.connect(eq);
-                        cursor = eq;
-                    }
-                });
-            }
-
-            if (this.chKey === 'l' && !muteState.l.geq) {
-                this.geqFiltersL.forEach((eq, idx) => {
-                    const sEl = document.getElementById(`geq-l-${idx}`);
-                    const gVal = sEl ? parseFloat(sEl.value) : 0;
-                    if (Math.abs(gVal) > 0.01) {
-                        cursor.connect(eq);
-                        cursor = eq;
-                    }
-                });
-            }
-
-            cursor.connect(this.analyser);
-            this.analyser.connect(this.limiter);
+            lastNode.connect(this.analyser); this.analyser.connect(this.limiter);
         }
 
         applyDspMode(mode) {
@@ -1404,87 +1154,102 @@
             this.modeFilter.Q.cancelScheduledValues(t);
             this.modeFilter.gain.cancelScheduledValues(t);
 
+            this.modeFilter.frequency.setValueAtTime(this.modeFilter.frequency.value, t);
+            this.modeFilter.Q.setValueAtTime(this.modeFilter.Q.value, t);
+            this.modeFilter.gain.setValueAtTime(this.modeFilter.gain.value, t);
+
             if (mode === "lowcut") {
                 this.modeFilter.type = "highpass";
-                this.modeFilter.frequency.setValueAtTime(40, t);
-                this.modeFilter.Q.setValueAtTime(0.7071, t);
-            } else if (mode === "superbass" && this.type === 'L') {
+                this.modeFilter.frequency.linearRampToValueAtTime(40, t + 0.02);
+                this.modeFilter.Q.linearRampToValueAtTime(0.707, t + 0.02);
+            } else if (mode === "superbass") {
                 this.modeFilter.type = "peaking";
-                this.modeFilter.frequency.setValueAtTime(60, t);
-                this.modeFilter.Q.setValueAtTime(2.0, t);
-                this.modeFilter.gain.setValueAtTime(6, t);
+                this.modeFilter.frequency.linearRampToValueAtTime(60, t + 0.02);
+                this.modeFilter.Q.linearRampToValueAtTime(2.0, t + 0.02);
+                this.modeFilter.gain.linearRampToValueAtTime(6, t + 0.02);
             } else {
                 this.modeFilter.type = "peaking";
-                this.modeFilter.frequency.setValueAtTime(1000, t);
-                this.modeFilter.gain.setValueAtTime(0, t);
-                this.modeFilter.Q.setValueAtTime(1.0, t);
+                this.modeFilter.frequency.linearRampToValueAtTime(1000, t + 0.02);
+                this.modeFilter.gain.linearRampToValueAtTime(0, t + 0.02);
+                this.modeFilter.Q.linearRampToValueAtTime(1.0, t + 0.02);
             }
-
-            this.rebuildSignalChain();
         }
 
         updateCrossover(hpfVal, lpfVal, slopeType) {
             if (!this.ctx || !muteState) return; 
+            const chKey = this.type.toLowerCase();
             let t = this.ctx.currentTime;
 
-            const isFilterMuted = muteState[this.chKey].hpfMute || muteState[this.chKey].lpfMute;
-            this.filterMuteNode.gain.setTargetAtTime(isFilterMuted ? 0.0 : 1.0, t, 0.015);
-
-            this.hpfStages.forEach(f => {
-                f.type = 'highpass';
-                f.frequency.setTargetAtTime(hpfVal, t, 0.015);
-            });
-            this.lpfStages.forEach(f => {
-                f.type = 'lowpass';
-                f.frequency.setTargetAtTime(lpfVal, t, 0.015);
-            });
-
-            const setQ = (f, val) => f.Q.setTargetAtTime(val, t, 0.015);
-            
-            if (slopeType === "lr12") {
-                setQ(this.hpfStages[0], 0.5);
-                setQ(this.lpfStages[0], 0.5);
-            } else if (slopeType === "bw12") {
-                setQ(this.hpfStages[0], 0.7071);
-                setQ(this.lpfStages[0], 0.7071);
-            } else if (slopeType === "lr24") {
-                setQ(this.hpfStages[0], 0.7071); setQ(this.hpfStages[1], 0.7071);
-                setQ(this.lpfStages[0], 0.7071); setQ(this.lpfStages[1], 0.7071);
-            } else if (slopeType === "bw24") {
-                setQ(this.hpfStages[0], 0.5412); setQ(this.hpfStages[1], 1.3066);
-                setQ(this.lpfStages[0], 0.5412); setQ(this.lpfStages[1], 1.3066);
-            } else if (slopeType === "lr48") {
-                setQ(this.hpfStages[0], 0.5412); setQ(this.hpfStages[1], 1.3066);
-                setQ(this.hpfStages[2], 0.5412); setQ(this.hpfStages[3], 1.3066);
-                setQ(this.lpfStages[0], 0.5412); setQ(this.lpfStages[1], 1.3066);
-                setQ(this.lpfStages[2], 0.5412); setQ(this.lpfStages[3], 1.3066);
-            } else if (slopeType === "bw48") {
-                setQ(this.hpfStages[0], 0.5098); setQ(this.hpfStages[1], 0.6013);
-                setQ(this.hpfStages[2], 0.9000); setQ(this.hpfStages[3], 2.5629);
-                setQ(this.lpfStages[0], 0.5098); setQ(this.lpfStages[1], 0.6013);
-                setQ(this.lpfStages[2], 0.9000); setQ(this.lpfStages[3], 2.5629);
+            if (muteState[chKey].hpfMute) {
+                [this.hpf1, this.hpf2, this.hpf3, this.hpf4].forEach(f => {
+                    f.type = 'lowpass';
+                    f.frequency.setTargetAtTime(0, t, 0.02);
+                });
+            } else if (muteState[chKey].hpfByp) {
+                [this.hpf1, this.hpf2, this.hpf3, this.hpf4].forEach(f => f.type = 'allpass');
+            } else {
+                this.hpf1.type = 'highpass'; this.hpf1.frequency.setTargetAtTime(hpfVal, t, 0.02);
+                this.hpf2.type = (slopeType.includes("24") || slopeType.includes("48")) ? 'highpass' : 'allpass';
+                this.hpf2.frequency.setTargetAtTime(hpfVal, t, 0.02);
+                this.hpf3.type = slopeType.includes("48") ? 'highpass' : 'allpass';
+                this.hpf3.frequency.setTargetAtTime(hpfVal, t, 0.02);
+                this.hpf4.type = slopeType.includes("48") ? 'highpass' : 'allpass';
+                this.hpf4.frequency.setTargetAtTime(hpfVal, t, 0.02);
             }
 
-            this.rebuildSignalChain();
+            if (muteState[chKey].lpfMute) {
+                [this.lpf1, this.lpf2, this.lpf3, this.lpf4].forEach(f => {
+                    f.type = 'lowpass';
+                    f.frequency.setTargetAtTime(0, t, 0.02);
+                });
+            } else if (muteState[chKey].lpfByp) {
+                [this.lpf1, this.lpf2, this.lpf3, this.lpf4].forEach(f => f.type = 'allpass');
+            } else {
+                this.lpf1.type = 'lowpass'; this.lpf1.frequency.setTargetAtTime(lpfVal, t, 0.02);
+                this.lpf2.type = (slopeType.includes("24") || slopeType.includes("48")) ? 'lowpass' : 'allpass';
+                this.lpf2.frequency.setTargetAtTime(lpfVal, t, 0.02);
+                this.lpf3.type = slopeType.includes("48") ? 'lowpass' : 'allpass';
+                this.lpf3.frequency.setTargetAtTime(lpfVal, t, 0.02);
+                this.lpf4.type = slopeType.includes("48") ? 'lowpass' : 'allpass';
+                this.lpf4.frequency.setTargetAtTime(lpfVal, t, 0.02);
+            }
+
+            const setQ = (f, val) => f.Q.setTargetAtTime(val, t, 0.02);
+            
+            if (slopeType === "lr12" || slopeType === "bw12") {
+                setQ(this.hpf1, 0.707); setQ(this.lpf1, 0.707);
+            } else if (slopeType === "lr24") {
+                setQ(this.hpf1, 0.707); setQ(this.hpf2, 0.707);
+                setQ(this.lpf1, 0.707); setQ(this.lpf2, 0.707);
+            } else if (slopeType === "bw24") {
+                setQ(this.hpf1, 0.541); setQ(this.hpf2, 1.306);
+                setQ(this.lpf1, 0.541); setQ(this.lpf2, 1.306);
+            } else if (slopeType === "lr48") {
+                [this.hpf1, this.hpf3, this.lpf1, this.lpf3].forEach(f => setQ(f, 0.541));
+                [this.hpf2, this.hpf4, this.lpf2, this.lpf4].forEach(f => setQ(f, 1.306));
+            } else if (slopeType === "bw48") {
+                [this.hpf1, this.lpf1].forEach(f => setQ(f, 0.51));
+                [this.hpf2, this.lpf2].forEach(f => setQ(f, 0.601));
+                [this.hpf3, this.lpf3].forEach(f => setQ(f, 0.9));
+                [this.hpf4, this.lpf4].forEach(f => setQ(f, 2.56));
+            }
         }
 
         updateLimiterHardware() {
             if (!this.ctx) return;
-            let t = this.ctx.currentTime;
+            const chKey = this.type.toLowerCase(); let t = this.ctx.currentTime;
             
-            if (muteState[this.chKey].limMute) { 
+            if (muteState[chKey].limMute) { 
                 this.limiter.threshold.setTargetAtTime(0, t, 0.02); 
                 this.limiter.ratio.setTargetAtTime(1, t, 0.02); 
                 return; 
             }
             
-            let tholdNode = document.getElementById(`lim-thold-${this.chKey}`);
-            let atkNode = document.getElementById(`lim-atk-${this.chKey}`);
-            let relNode = document.getElementById(`lim-rel-${this.chKey}`);
-            let ratioNode = document.getElementById(`lim-ratio-${this.chKey}`);
+            let tholdNode = document.getElementById(`lim-thold-${chKey}`);
+            let atkNode = document.getElementById(`lim-atk-${chKey}`); let relNode = document.getElementById(`lim-rel-${chKey}`);
+            let ratioNode = document.getElementById(`lim-ratio-${chKey}`);
             let tholdVal = tholdNode ? parseFloat(tholdNode.value) : 0;
-            let atkVal = atkNode ? parseFloat(atkNode.value) / 1000 : 0.03;
-            let relVal = relNode ? parseFloat(relNode.value) / 1000 : 0.1;
+            let atkVal = atkNode ? parseFloat(atkNode.value) / 1000 : 0.03; let relVal = relNode ? parseFloat(relNode.value) / 1000 : 0.1;
             let ratioVal = ratioNode ? parseFloat(ratioNode.value) : 20;
             
             this.limiter.threshold.setTargetAtTime(tholdVal, t, 0.02);
@@ -1495,13 +1260,12 @@
 
         updateEQGains() {
             if (!this.ctx) return;
-            let t = this.ctx.currentTime;
+            const chKey = this.type.toLowerCase();
             
             this.eqFilters.forEach((eq, idx) => {
-                if (muteState[this.chKey].eq) {
-                    eq.gain.setTargetAtTime(0, t, 0.015);
-                } else {
-                    if (this.chKey === 'l') {
+                if (muteState[chKey].eq) { eq.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); } 
+                else {
+                    if (chKey === 'l') {
                         let fInput = document.getElementById(`peq-f-l-${idx}`);
                         let gSlider = document.getElementById(`peq-g-l-${idx}`);
                         let qInput = document.getElementById(`peq-q-l-${idx}`);
@@ -1509,31 +1273,29 @@
                             let fVal = parseFloat(fInput.value); let qVal = parseFloat(qInput.value);
                             if (isNaN(fVal) || fVal < 20) fVal = 20; if (fVal > 1000) fVal = 1000; 
                             if (isNaN(qVal) || qVal < 0.1) qVal = 0.1; if (qVal > 20) qVal = 20;
-                            eq.frequency.setTargetAtTime(fVal, t, 0.015);
-                            eq.gain.setTargetAtTime(parseFloat(gSlider.value), t, 0.015);
-                            eq.Q.setTargetAtTime(qVal, t, 0.015);
+                            eq.frequency.setTargetAtTime(fVal, this.ctx.currentTime, 0.02);
+                            eq.gain.setTargetAtTime(parseFloat(gSlider.value), this.ctx.currentTime, 0.02);
+                            eq.Q.setTargetAtTime(qVal, this.ctx.currentTime, 0.02);
                         }
                     } else {
                         let slider = document.getElementById(`eq-r-${idx}`);
                         let sliderVal = slider ? parseFloat(slider.value) : 0;
-                        eq.gain.setTargetAtTime(sliderVal, t, 0.015);
+                        eq.gain.setTargetAtTime(sliderVal, this.ctx.currentTime, 0.02);
                     }
                 }
             });
 
-            if (this.chKey === 'l' && this.geqFiltersL) {
+            if (chKey === 'l' && this.geqFiltersL) {
                 this.geqFiltersL.forEach((eq, idx) => {
                     if (muteState.l.geq) { 
-                        eq.gain.setTargetAtTime(0, t, 0.015); 
+                        eq.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); 
                     } else {
                         let slider = document.getElementById(`geq-l-${idx}`);
                         let sliderVal = slider ? parseFloat(slider.value) : 0;
-                        eq.gain.setTargetAtTime(sliderVal, t, 0.015);
+                        eq.gain.setTargetAtTime(sliderVal, this.ctx.currentTime, 0.02);
                     }
                 });
             }
-
-            this.rebuildSignalChain();
         }
 
         setMute(isMuted) {
@@ -1542,34 +1304,26 @@
             this.gainNode.gain.cancelScheduledValues(t);
             this.gainNode.gain.setValueAtTime(this.gainNode.gain.value, t);
             if (isMuted) {
-                this.gainNode.gain.linearRampToValueAtTime(0, t + 0.02);
+                this.gainNode.gain.linearRampToValueAtTime(0, t + 0.03);
             } else {
-                this.gainNode.gain.linearRampToValueAtTime(this.currentGainVal, t + 0.02);
+                this.gainNode.gain.linearRampToValueAtTime(this.currentGainVal, t + 0.03);
             }
         }
 
         togglePhase(isInverted) {
             if (!this.ctx) return; 
-            let t = this.ctx.currentTime;
-            this.phaseNode.gain.cancelScheduledValues(t);
-            this.phaseNode.gain.setValueAtTime(this.phaseNode.gain.value, t);
-            this.phaseNode.gain.linearRampToValueAtTime(isInverted ? -1.0 : 1.0, t + 0.005);
+            this.phaseNode.gain.setTargetAtTime(isInverted ? -1.0 : 1.0, this.ctx.currentTime, 0.01);
         }
 
         updateEcho(forceStop = false) {
             if (!this.ctx) return;
             if (this.type === 'R') {
-                let t = this.ctx.currentTime;
                 if (muteState.r.echo && !forceStop) {
                     let fback = parseFloat(document.getElementById('echo-feedback-r').value) / 100;
                     let wetVol = parseFloat(document.getElementById('echo-wet-r').value) / 100;
-                    this.echoFeedbackNode.gain.setTargetAtTime(fback, t, 0.02);
-                    this.echoWetNode.gain.setTargetAtTime(wetVol, t, 0.02); 
-                } else {
-                    this.echoFeedbackNode.gain.setTargetAtTime(0, t, 0.02);
-                    this.echoWetNode.gain.setTargetAtTime(0, t, 0.02);
-                }
-                this.rebuildSignalChain();
+                    this.echoFeedbackNode.gain.setTargetAtTime(fback, this.ctx.currentTime, 0.02);
+                    this.echoWetNode.gain.setTargetAtTime(wetVol, this.ctx.currentTime, 0.02); 
+                } else { this.echoFeedbackNode.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); this.echoWetNode.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); }
             }
         }
     }
@@ -1703,8 +1457,6 @@
         const splitter = audioCtx.createChannelSplitter(2);
         const merger = audioCtx.createChannelMerger(2);
 
-        enforceZeroTimeDelayDefault();
-
         nodeL = new DLMSChannelEngine(audioCtx, 'L');
         nodeR = new DLMSChannelEngine(audioCtx, 'R');
 
@@ -1741,10 +1493,7 @@
     }
 
     function applyCurrentMode() {
-        if (nodeL && nodeR) {
-            nodeL.applyDspMode(currentMode);
-            nodeR.applyDspMode(currentMode === "lowcut" ? "lowcut" : "off");
-        }
+        if (nodeL && nodeR) { nodeL.applyDspMode(currentMode); nodeR.applyDspMode(currentMode === "lowcut" ? "lowcut" : "off"); }
     }
 
     function createPinkNoiseNode() {
@@ -1773,30 +1522,18 @@
     function syncAllHardwareSlidersToDSP() {
         if (!audioCtx || !nodeL || !nodeR) return; 
         let t = audioCtx.currentTime;
-        let mg = parseFloat(document.getElementById('master-gain').value);
-        masterGainNode.gain.setTargetAtTime(calculateGain(mg), t, 0.02);
+        let mg = parseFloat(document.getElementById('master-gain').value); masterGainNode.gain.setTargetAtTime(calculateGain(mg), t, 0.02);
         
-        let gl = parseFloat(document.getElementById('gain-l').value);
-        nodeL.currentGainVal = calculateGain(gl);
+        let gl = parseFloat(document.getElementById('gain-l').value); nodeL.currentGainVal = calculateGain(gl);
         if(!muteState.l.ch) nodeL.gainNode.gain.setTargetAtTime(nodeL.currentGainVal, t, 0.02);
-        nodeL.togglePhase(muteState.l.phase);
         nodeL.updateCrossover(parseInt(document.getElementById('hpf-l').value), parseInt(document.getElementById('lpf-l').value), document.getElementById('slope-l').value);
-        nodeL.updateLimiterHardware();
-        nodeL.updateEQGains();
+        nodeL.updateLimiterHardware(); nodeL.updateEQGains();
 
-        let gr = parseFloat(document.getElementById('gain-r').value);
-        nodeR.currentGainVal = calculateGain(gr);
+        let gr = parseFloat(document.getElementById('gain-r').value); nodeR.currentGainVal = calculateGain(gr);
         if(!muteState.r.ch) nodeR.gainNode.gain.setTargetAtTime(nodeR.currentGainVal, t, 0.02);
-        nodeR.togglePhase(muteState.r.phase);
-
-        const delayValMs = parseFloat(document.getElementById('delay-r').value) || 0;
-        if (nodeR.delayNode) {
-            nodeR.delayNode.delayTime.setValueAtTime(delayValMs / 1000, t);
-        }
+        if (nodeR.delayNode) nodeR.delayNode.delayTime.setTargetAtTime(parseFloat(document.getElementById('delay-r').value) / 1000, t, 0.02);
         nodeR.updateCrossover(parseInt(document.getElementById('hpf-r').value), parseInt(document.getElementById('lpf-r').value), document.getElementById('slope-r').value);
-        nodeR.updateEcho();
-        nodeR.updateLimiterHardware();
-        nodeR.updateEQGains();
+        nodeR.updateEcho(); nodeR.updateLimiterHardware(); nodeR.updateEQGains();
     }
 
     function dapatkanPresetLokalSemua() { 
@@ -1959,13 +1696,6 @@
             });
         });
 
-        document.querySelectorAll('.btn-playmode').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const selectedMode = this.getAttribute('data-playmode');
-                setPlaylistPlayMode(selectedMode);
-            });
-        });
-
         document.getElementById('btn-mic-toggle').addEventListener('click', toggleMic);
         document.getElementById('mic-gain').addEventListener('input', (e) => {
             if (micGainNode) {
@@ -2072,24 +1802,9 @@
             if(nodeR) { nodeR.currentGainVal = calculateGain(v); if (!muteState.r.ch) nodeR.gainNode.gain.setTargetAtTime(nodeR.currentGainVal, audioCtx.currentTime, 0.02); }
         });
 
-        // TIME DELAY: otomatis sambungkan DelayNode hanya saat > 0 ms, dan bypass total saat 0 ms
-        let prevDelayZero = true;
         document.getElementById('delay-r').addEventListener('input', (e) => {
-            let v = parseFloat(e.target.value) || 0;
-            document.getElementById('delay-disp-r').innerText = v.toFixed(1) + " ms";
-            if (nodeR && nodeR.delayNode && audioCtx) {
-                nodeR.delayNode.delayTime.setTargetAtTime(v / 1000, audioCtx.currentTime, 0.01);
-                const isNowZero = (v === 0);
-                if (isNowZero !== prevDelayZero) {
-                    prevDelayZero = isNowZero;
-                    nodeR.rebuildSignalChain();
-                }
-            }
-        });
-
-        document.getElementById('btn-reset-delay-r').addEventListener('click', () => {
-            prevDelayZero = true;
-            enforceZeroTimeDelayDefault();
+            let v = parseFloat(e.target.value); document.getElementById('delay-disp-r').innerText = v.toFixed(1) + " ms";
+            if(nodeR && nodeR.delayNode) nodeR.delayNode.delayTime.setTargetAtTime(v / 1000, audioCtx.currentTime, 0.02);
         });
 
         document.getElementById('echo-feedback-r').addEventListener('input', (e) => {
@@ -2198,6 +1913,7 @@
             audioFolderInput.value = '';
         });
 
+        // EVENT DELEGATION KLIK ITEM PLAYLIST & HAPUS ITEM (CEPAT UNTUK 400+ ITEM)
         document.getElementById('playlist-list').addEventListener('click', (e) => {
             const removeBtn = e.target.closest('.btn-pl-remove');
             if (removeBtn) {
@@ -2212,11 +1928,13 @@
             }
         });
 
+        // FILTER PENCARIAN LAGU DI PLAYLIST
         document.getElementById('playlist-search').addEventListener('input', (e) => {
             playlistSearchQuery = e.target.value;
             renderPlaylistUI();
         });
 
+        // TOMBOL PREV, NEXT, CLEAR PLAYLIST & AUTO-NEXT SAAT LAGU SELESAI
         document.getElementById('btn-prev-track').addEventListener('click', () => {
             if (playlistTracks.length === 0) return;
             const prevIdx = (currentTrackIndex - 1 + playlistTracks.length) % playlistTracks.length;
@@ -2234,20 +1952,31 @@
             clearAllPlaylist();
         });
 
-        // LOGIKA AKHIR LAGU SESUAI MODE: SEKALI PUTAR | LOOP | URUT
         audioPlayer.addEventListener('ended', () => {
             if (playlistTracks.length === 0) return;
-
-            if (playlistPlayMode === 'sekali') {
-                audioPlayer.pause();
-                renderPlaylistUI();
-            } else if (playlistPlayMode === 'loop') {
+            if (playlistLoopMode === 'one') {
                 audioPlayer.currentTime = 0;
                 audioPlayer.play().catch(() => {});
             } else {
-                // Mode URUT: lanjut ke lagu berikutnya secara berurutan
                 const nextIdx = (currentTrackIndex + 1) % playlistTracks.length;
                 playTrackAtIndex(nextIdx);
+            }
+        });
+
+        const btnLoop = document.getElementById('btn-loop');
+        btnLoop.addEventListener('click', () => {
+            if (playlistLoopMode === 'auto') {
+                playlistLoopMode = 'one';
+                audioPlayer.loop = true;
+                btnLoop.innerText = "LOOP: 1 LAGU";
+                btnLoop.style.background = "var(--accent-blue)";
+                btnLoop.style.color = "#000";
+            } else {
+                playlistLoopMode = 'auto';
+                audioPlayer.loop = false;
+                btnLoop.innerText = "PLAYLIST: AUTO";
+                btnLoop.style.background = "var(--accent-green)";
+                btnLoop.style.color = "#000";
             }
         });
 
@@ -2268,9 +1997,7 @@
             presets[nama.trim()] = {
                 masterGain: document.getElementById('master-gain').value,
                 mode: currentMode,
-                playMode: playlistPlayMode,
                 l: {
-                    phase: muteState.l.phase,
                     gain: document.getElementById('gain-l').value,
                     hpf: document.getElementById('hpf-l').value,
                     lpf: document.getElementById('lpf-l').value,
@@ -2283,7 +2010,6 @@
                     limRatio: document.getElementById('lim-ratio-l').value
                 },
                 r: {
-                    phase: muteState.r.phase,
                     inputSource: currentSourceR,
                     gain: document.getElementById('gain-r').value,
                     delay: document.getElementById('delay-r').value,
@@ -2312,10 +2038,6 @@
             const data = presets[nama];
             if (!data) return;
 
-            if (data.playMode) {
-                setPlaylistPlayMode(data.playMode);
-            }
-
             if (data.masterGain !== undefined) {
                 document.getElementById('master-gain').value = data.masterGain;
                 document.getElementById('master-gain-disp').innerText = parseFloat(data.masterGain).toFixed(1) + " dB";
@@ -2330,9 +2052,6 @@
             }
 
             if (data.l) {
-                muteState.l.phase = Boolean(data.l.phase);
-                document.getElementById('phase-ch-l')?.classList.toggle('active', muteState.l.phase);
-
                 document.getElementById('gain-l').value = data.l.gain;
                 document.getElementById('gain-disp-l').innerText = parseFloat(data.l.gain).toFixed(1) + " dB";
                 document.getElementById('hpf-l').value = data.l.hpf;
@@ -2375,18 +2094,11 @@
             }
 
             if (data.r) {
-                muteState.r.phase = Boolean(data.r.phase);
-                document.getElementById('phase-ch-r')?.classList.toggle('active', muteState.r.phase);
-
                 applyChannelRSource(data.r.inputSource || 'R');
                 document.getElementById('gain-r').value = data.r.gain;
                 document.getElementById('gain-disp-r').innerText = parseFloat(data.r.gain).toFixed(1) + " dB";
-
-                const savedDelay = parseFloat(data.r.delay) || 0;
-                document.getElementById('delay-r').value = savedDelay;
-                document.getElementById('delay-disp-r').innerText = savedDelay.toFixed(1) + " ms";
-                prevDelayZero = (savedDelay === 0);
-
+                document.getElementById('delay-r').value = data.r.delay;
+                document.getElementById('delay-disp-r').innerText = parseFloat(data.r.delay).toFixed(1) + " ms";
                 document.getElementById('echo-feedback-r').value = data.r.echoFeedback;
                 document.getElementById('echo-disp-r').innerText = data.r.echoFeedback + " %";
                 document.getElementById('echo-wet-r').value = data.r.echoWet;
