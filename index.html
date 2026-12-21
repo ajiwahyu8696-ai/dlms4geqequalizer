@@ -1059,10 +1059,8 @@
     };
 
     const handleLockedTouchMove = (e) => {
-        // Bebaskan pinch-to-zoom (2+ jari) dan saat lock mati
         if (!antiExitLockEnabled || !e.touches || e.touches.length !== 1) return;
 
-        // Bebaskan sentuhan pada slider/fader dan select
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
             return;
         }
@@ -1072,10 +1070,8 @@
         const deltaY = currentY - touchStartY;
         const deltaX = currentX - touchStartX;
 
-        // Bebaskan geser menyamping / diagonal agar bisa pan kiri-kanan saat zoomed in
         if (Math.abs(deltaX) > Math.abs(deltaY) * 0.6) return;
 
-        // Hanya cegah tarik ke bawah (pull-to-refresh) jika halaman benar-benar di paling atas
         const vv = window.visualViewport;
         const isZoomed = vv && vv.scale > 1.05;
         if (!isZoomed && deltaY > 12 && getPageScrollTop() <= 2) {
@@ -1187,7 +1183,7 @@
 
     const geqFreqsL = [20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, '1k', '1.25k', '1.6k', '2k', '2.5k', '3.15k', '4k', '5k', '6.3k', '8k', '10k', '12.5k', '16k', '20k'];
     const eqFreqsR = [630, 800, '1k', '1.25k', '1.6k', '2k', '2.5k', '3.15k', '4k', '5k', '6.3k', '8k', '10k', '12.5k', '16k'];
-    
+
     let currentMode = "off";
     let currentSourceR = "R";
 
@@ -1207,9 +1203,14 @@
 
     let audioCtx = null, audioSource = null, masterGainNode = null, nodeL = null, nodeR = null;
     let routeRFromL = null, routeRFromR = null;
-    let internalGenNode = null; 
+    let internalGenNode = null;
     let globalRenderReqId = null;
-    const clipTimers = {}; 
+    const clipTimers = {};
+
+    // Reusable buffers untuk menghindari Garbage Collection di loop VU & Spektrum
+    let vuBufL = null;
+    let vuBufR = null;
+    let specBufL = null;
 
     const calculateGain = (db) => Math.pow(10, db / 20);
 
@@ -1237,7 +1238,6 @@
             densityMod = 1.1;
             earlyReflectionGain = 0.4;
         } else {
-            // hall
             curvePower = 2.7;
             densityMod = 1.0;
             earlyReflectionGain = 0.3;
@@ -1249,7 +1249,6 @@
 
         for (let ch = 0; ch < 2; ch++) {
             const channelData = impulse.getChannelData(ch);
-            // Smooth onset untuk karakter hall/plate yang lembut
             const attackSamples = Math.floor(sampleRate * (mode === 'plate' ? 0.008 : 0.022));
 
             let lpState = 0;
@@ -1258,10 +1257,8 @@
                 const env = Math.pow(1 - t, curvePower * densityMod);
                 const attackEnv = i < attackSamples ? (i / attackSamples) : 1.0;
 
-                // White noise yang dihaluskan untuk ekor reverb creamy khas Midas
                 let noise = Math.random() * 2 - 1;
                 if (mode === 'vintage') {
-                    // Sedikit saturasi/kehangatan analog
                     noise = Math.tanh(noise * 1.4);
                     lpState = lpState * 0.45 + noise * 0.55;
                     noise = lpState;
@@ -1273,7 +1270,6 @@
                 channelData[i] = noise * env * attackEnv * 0.65;
             }
 
-            // Early reflections untuk dimensi ruang stereo yang nyata
             erTimesMs.forEach((ms, idx) => {
                 const offset = ch === 0 ? ms : ms + 4 + (idx % 3);
                 const sampleIdx = Math.floor((offset / 1000) * sampleRate);
@@ -1317,33 +1313,36 @@
         renderPlaylistUI();
     }
 
+    // OPTIMASI: Marquee hanya berjalan pada lagu yang sedang aktif (menghemat CPU/compositor saat 400+ lagu)
     function updatePlaylistMarquees() {
-        const wraps = document.querySelectorAll('.playlist-marquee-wrap');
-        wraps.forEach((wrap) => {
-            const nameEl = wrap.querySelector('.playlist-item-name');
-            if (!nameEl) return;
-
+        const allNames = document.querySelectorAll('.playlist-item-name.is-scrolling');
+        allNames.forEach((nameEl) => {
             nameEl.classList.remove('is-scrolling');
             nameEl.style.removeProperty('--marquee-shift');
             nameEl.style.removeProperty('--marquee-duration');
-
-            const overflow = nameEl.scrollWidth - wrap.clientWidth;
-            if (overflow > 2) {
-                const shiftPx = Math.ceil(overflow + 18);
-                const durationSec = Math.max(6.5, shiftPx / 28);
-                nameEl.style.setProperty('--marquee-shift', `-${shiftPx}px`);
-                nameEl.style.setProperty('--marquee-duration', `${durationSec.toFixed(1)}s`);
-                nameEl.classList.add('is-scrolling');
-            }
         });
+
+        const activeWrap = document.querySelector('.playlist-item.active .playlist-marquee-wrap');
+        if (!activeWrap) return;
+        const nameEl = activeWrap.querySelector('.playlist-item-name');
+        if (!nameEl) return;
+
+        const overflow = nameEl.scrollWidth - activeWrap.clientWidth;
+        if (overflow > 2) {
+            const shiftPx = Math.ceil(overflow + 18);
+            const durationSec = Math.max(6.5, shiftPx / 28);
+            nameEl.style.setProperty('--marquee-shift', `-${shiftPx}px`);
+            nameEl.style.setProperty('--marquee-duration', `${durationSec.toFixed(1)}s`);
+            nameEl.classList.add('is-scrolling');
+        }
     }
 
     function buildInterfaceAwal() {
         const vuBarL = document.getElementById('vu-l');
-        vuBarL.innerHTML = ''; 
-        for(let i=0; i<30; i++) {
+        vuBarL.innerHTML = '';
+        for (let i = 0; i < 30; i++) {
             const led = document.createElement('div'); led.classList.add('led');
-            if(i < 18) led.classList.add('green'); else if(i < 25) led.classList.add('yellow'); else led.classList.add('red');
+            if (i < 18) led.classList.add('green'); else if (i < 25) led.classList.add('yellow'); else led.classList.add('red');
             vuBarL.appendChild(led);
         }
 
@@ -1391,10 +1390,10 @@
         });
 
         const vuBarR = document.getElementById('vu-r');
-        vuBarR.innerHTML = ''; 
-        for(let i=0; i<30; i++) {
+        vuBarR.innerHTML = '';
+        for (let i = 0; i < 30; i++) {
             const led = document.createElement('div'); led.classList.add('led');
-            if(i < 18) led.classList.add('green'); else if(i < 25) led.classList.add('yellow'); else led.classList.add('red');
+            if (i < 18) led.classList.add('green'); else if (i < 25) led.classList.add('yellow'); else led.classList.add('red');
             vuBarR.appendChild(led);
         }
 
@@ -1412,28 +1411,28 @@
         });
 
         const vuGrL = document.getElementById('vu-gr-l');
-        if(vuGrL) {
+        if (vuGrL) {
             vuGrL.innerHTML = '';
-            for(let i=0; i<15; i++) {
-                const led = document.createElement('div'); 
-                led.classList.add('led', 'red'); 
+            for (let i = 0; i < 15; i++) {
+                const led = document.createElement('div');
+                led.classList.add('led', 'red');
                 vuGrL.appendChild(led);
             }
         }
         const vuGrR = document.getElementById('vu-gr-r');
-        if(vuGrR) {
+        if (vuGrR) {
             vuGrR.innerHTML = '';
-            for(let i=0; i<15; i++) {
-                const led = document.createElement('div'); 
-                led.classList.add('led', 'red'); 
+            for (let i = 0; i < 15; i++) {
+                const led = document.createElement('div');
+                led.classList.add('led', 'red');
                 vuGrR.appendChild(led);
             }
         }
 
         enforceZeroTimeDelayDefault();
         setPlaylistPlayMode('urut');
-        perbaruiDaftarPresetLokal(); 
-        
+        perbaruiDaftarPresetLokal();
+
         let resizeTimer;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimer);
@@ -1442,11 +1441,50 @@
                 updatePlaylistMarquees();
             }, 150);
         });
-        
+
         handleCanvasResize();
     }
 
     const audioPlayer = document.getElementById('audio-player');
+
+    function updateMediaSessionMetadata(trackName) {
+        if ('mediaSession' in navigator) {
+            try {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: trackName || 'DLMS Audio Track',
+                    artist: 'AJI AUDIO LUMAJANG - DLMS',
+                    album: 'DLMS HOREG PRO'
+                });
+            } catch (e) {}
+        }
+    }
+
+    function setupMediaSessionAPI() {
+        if (!('mediaSession' in navigator)) return;
+        try {
+            navigator.mediaSession.setActionHandler('play', () => {
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                audioPlayer.play().catch(() => {});
+            });
+            navigator.mediaSession.setActionHandler('pause', () => {
+                audioPlayer.pause();
+            });
+            navigator.mediaSession.setActionHandler('previoustrack', () => {
+                if (playlistTracks.length > 0) {
+                    const prevIdx = (currentTrackIndex - 1 + playlistTracks.length) % playlistTracks.length;
+                    playTrackAtIndex(prevIdx);
+                }
+            });
+            navigator.mediaSession.setActionHandler('nexttrack', () => {
+                if (playlistTracks.length > 0) {
+                    const nextIdx = (currentTrackIndex + 1) % playlistTracks.length;
+                    playTrackAtIndex(nextIdx);
+                }
+            });
+        } catch (e) {
+            console.log("MediaSession notice:", e);
+        }
+    }
 
     function renderPlaylistUI() {
         const listEl = document.getElementById('playlist-list');
@@ -1573,9 +1611,10 @@
         activeBlobUrl = URL.createObjectURL(playlistTracks[index].file);
         audioPlayer.src = activeBlobUrl;
         audioPlayer.loop = (playlistPlayMode === 'loop');
+        updateMediaSessionMetadata(playlistTracks[index].name);
 
         if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume();
+            audioCtx.resume().catch(() => {});
         }
         audioPlayer.play().catch(err => console.log("Autoplay notice:", err));
         renderPlaylistUI();
@@ -1677,7 +1716,7 @@
             this.modeFilter.type = "peaking";
 
             if (this.type === 'L') {
-                // CHANNEL L: KEMBALI 100% KE ENGINE & RANTAI SINYAL VERSI LAMA
+                // CHANNEL L: KARAKTER SUARA 100% ASLI + BYPASS FILTER FLAT (0 dB) UNTUK HEMAT CPU
                 this.hpf1 = this.ctx.createBiquadFilter(); this.hpf1.type = 'allpass';
                 this.hpf2 = this.ctx.createBiquadFilter(); this.hpf2.type = 'allpass';
                 this.hpf3 = this.ctx.createBiquadFilter(); this.hpf3.type = 'allpass';
@@ -1688,41 +1727,36 @@
                 this.lpf3 = this.ctx.createBiquadFilter(); this.lpf3.type = 'allpass';
                 this.lpf4 = this.ctx.createBiquadFilter(); this.lpf4.type = 'allpass';
 
-                this.gainNode.connect(this.phaseNode);
-                this.phaseNode.connect(this.modeFilter);
-
-                this.modeFilter.connect(this.hpf1); this.hpf1.connect(this.hpf2);
-                this.hpf2.connect(this.hpf3); this.hpf3.connect(this.hpf4);
-                this.hpf4.connect(this.lpf1); this.lpf1.connect(this.lpf2);
-                this.lpf2.connect(this.lpf3); this.lpf3.connect(this.lpf4);
-
                 this.eqFilters = [];
                 this.geqFiltersL = [];
-                let lastNode = this.lpf4;
 
                 for (let i = 0; i < peqDefaultsL.length; i++) {
                     const eq = this.ctx.createBiquadFilter(); eq.type = 'peaking';
                     eq.frequency.value = peqDefaultsL[i].f; eq.Q.value = peqDefaultsL[i].q; eq.gain.value = peqDefaultsL[i].g;
-                    this.eqFilters.push(eq); lastNode.connect(eq); lastNode = eq;
+                    this.eqFilters.push(eq);
                 }
 
                 geqFreqsL.forEach((f) => {
                     let actualFreq = (typeof f === 'string' && f.includes('k')) ? parseFloat(f) * 1000 : parseFloat(f);
                     const eq = this.ctx.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = actualFreq; eq.Q.value = 4.3; eq.gain.value = 0;
-                    this.geqFiltersL.push(eq); lastNode.connect(eq); lastNode = eq;
+                    this.geqFiltersL.push(eq);
                 });
 
                 this.limiter = this.ctx.createDynamicsCompressor(); this.limiter.knee.value = 0;
                 this.analyser = this.ctx.createAnalyser(); this.analyser.fftSize = 64;
 
+                // Turunkan FFT dari 8192 ke 4096 agar ringan tapi grafik 20Hz-1kHz tetap akurat
                 this.spectrumAnalyser = this.ctx.createAnalyser();
-                this.spectrumAnalyser.fftSize = 8192;
+                this.spectrumAnalyser.fftSize = 4096;
                 this.spectrumAnalyser.smoothingTimeConstant = 0.85;
+
+                this.gainNode.connect(this.phaseNode);
                 this.phaseNode.connect(this.spectrumAnalyser);
 
-                lastNode.connect(this.analyser); this.analyser.connect(this.limiter);
+                this.lastLChainSignature = '';
+                this.rebuildSignalChainL();
             } else {
-                // CHANNEL R: TETAP VERSI BARU (ZERO-RINGING DSP, ECHO, & MIDAS REVERB)
+                // CHANNEL R: ZERO-RINGING DSP, ECHO, & MIDAS REVERB
                 this.phaseNode.gain.value = 1.0;
 
                 this.delayNode = this.ctx.createDelay(1.0);
@@ -1739,7 +1773,7 @@
                 this.echoMergeNode = this.ctx.createGain();
                 this.echoMergeNode.gain.value = 1.0;
 
-                // Setup Reverb Midas
+                // Setup Reverb Midas (BUFFER DITUNDA - tidak dibuat sampai user mengaktifkan Reverb)
                 this.reverbPreDelayNode = this.ctx.createDelay(0.25);
                 this.reverbPreDelayNode.delayTime.value = 0.025;
                 this.reverbConvolverNode = this.ctx.createConvolver();
@@ -1752,7 +1786,6 @@
                 this.reverbWetNode.gain.value = 0.0;
                 this.reverbMergeNode = this.ctx.createGain();
                 this.reverbMergeNode.gain.value = 1.0;
-                this.updateReverbBuffer('hall', 2.2);
 
                 this.hpfStages = [
                     this.ctx.createBiquadFilter(),
@@ -1792,12 +1825,73 @@
                 this.analyser = this.ctx.createAnalyser();
                 this.analyser.fftSize = 64;
 
-                this.spectrumAnalyser = this.ctx.createAnalyser();
-                this.spectrumAnalyser.fftSize = 8192;
-                this.spectrumAnalyser.smoothingTimeConstant = 0.85;
+                // spectrumAnalyser Channel R dihapus karena tidak dipakai oleh UI manapun
 
                 this.rebuildSignalChain();
             }
+        }
+
+        // Bypass band PEQ & GEQ Channel L yang 0 dB / di-bypass agar menghemat hingga 35 filter saat flat
+        rebuildSignalChainL() {
+            if (!this.ctx || this.type !== 'L') return;
+
+            const activePeqIdx = [];
+            if (!muteState.l.eq) {
+                for (let i = 0; i < this.eqFilters.length; i++) {
+                    const gEl = document.getElementById(`peq-g-l-${i}`);
+                    const gVal = gEl ? parseFloat(gEl.value) : 0;
+                    if (Math.abs(gVal) > 0.01) activePeqIdx.push(i);
+                }
+            }
+
+            const activeGeqIdx = [];
+            if (!muteState.l.geq) {
+                for (let i = 0; i < this.geqFiltersL.length; i++) {
+                    const sEl = document.getElementById(`geq-l-${i}`);
+                    const gVal = sEl ? parseFloat(sEl.value) : 0;
+                    if (Math.abs(gVal) > 0.01) activeGeqIdx.push(i);
+                }
+            }
+
+            const sig = `${activePeqIdx.join(',')}|${activeGeqIdx.join(',')}`;
+            if (sig === this.lastLChainSignature) return;
+            this.lastLChainSignature = sig;
+
+            const safeDisconnect = (node) => {
+                if (!node) return;
+                try { node.disconnect(); } catch (e) {}
+            };
+
+            safeDisconnect(this.phaseNode);
+            safeDisconnect(this.modeFilter);
+            safeDisconnect(this.hpf1); safeDisconnect(this.hpf2); safeDisconnect(this.hpf3); safeDisconnect(this.hpf4);
+            safeDisconnect(this.lpf1); safeDisconnect(this.lpf2); safeDisconnect(this.lpf3); safeDisconnect(this.lpf4);
+            this.eqFilters.forEach(safeDisconnect);
+            this.geqFiltersL.forEach(safeDisconnect);
+            safeDisconnect(this.analyser);
+
+            this.phaseNode.connect(this.spectrumAnalyser);
+            this.phaseNode.connect(this.modeFilter);
+
+            this.modeFilter.connect(this.hpf1); this.hpf1.connect(this.hpf2);
+            this.hpf2.connect(this.hpf3); this.hpf3.connect(this.hpf4);
+            this.hpf4.connect(this.lpf1); this.lpf1.connect(this.lpf2);
+            this.lpf2.connect(this.lpf3); this.lpf3.connect(this.lpf4);
+
+            let lastNode = this.lpf4;
+
+            for (const i of activePeqIdx) {
+                lastNode.connect(this.eqFilters[i]);
+                lastNode = this.eqFilters[i];
+            }
+
+            for (const i of activeGeqIdx) {
+                lastNode.connect(this.geqFiltersL[i]);
+                lastNode = this.geqFiltersL[i];
+            }
+
+            lastNode.connect(this.analyser);
+            this.analyser.connect(this.limiter);
         }
 
         updateReverbBuffer(mode, decaySec) {
@@ -1839,7 +1933,6 @@
             this.eqFilters.forEach(safeDisconnect);
 
             this.gainNode.connect(this.phaseNode);
-            this.phaseNode.connect(this.spectrumAnalyser);
 
             let cursor = this.phaseNode;
 
@@ -1862,8 +1955,7 @@
                 cursor = this.echoMergeNode;
             }
 
-            // True bypass untuk Midas Reverb
-            if (muteState.r.reverb && this.reverbConvolverNode && this.reverbMergeNode) {
+            if (muteState.r.reverb && this.reverbConvolverNode && this.reverbMergeNode && this.reverbConvolverNode.buffer) {
                 cursor.connect(this.reverbDryNode);
                 cursor.connect(this.reverbPreDelayNode);
                 this.reverbPreDelayNode.connect(this.reverbConvolverNode);
@@ -1924,7 +2016,6 @@
             this.modeFilter.gain.cancelScheduledValues(t);
 
             if (this.type === 'L') {
-                // CHANNEL L: KEMBALI KE VERSI LAMA
                 this.modeFilter.frequency.setValueAtTime(this.modeFilter.frequency.value, t);
                 this.modeFilter.Q.setValueAtTime(this.modeFilter.Q.value, t);
                 this.modeFilter.gain.setValueAtTime(this.modeFilter.gain.value, t);
@@ -1947,7 +2038,6 @@
                 return;
             }
 
-            // CHANNEL R: VERSI BARU
             if (mode === "lowcut") {
                 this.modeFilter.type = "highpass";
                 this.modeFilter.frequency.setValueAtTime(40, t);
@@ -1963,11 +2053,10 @@
         }
 
         updateCrossover(hpfVal, lpfVal, slopeType) {
-            if (!this.ctx || !muteState) return; 
+            if (!this.ctx || !muteState) return;
             let t = this.ctx.currentTime;
 
             if (this.type === 'L') {
-                // CHANNEL L: KEMBALI KE VERSI LAMA
                 if (muteState.l.hpfMute) {
                     [this.hpf1, this.hpf2, this.hpf3, this.hpf4].forEach(f => {
                         f.type = 'lowpass';
@@ -2024,7 +2113,6 @@
                 return;
             }
 
-            // CHANNEL R: VERSI BARU
             const isFilterMuted = muteState[this.chKey].hpfMute || muteState[this.chKey].lpfMute;
             this.filterMuteNode.gain.setTargetAtTime(isFilterMuted ? 0.0 : 1.0, t, 0.015);
 
@@ -2038,7 +2126,7 @@
             });
 
             const setQ = (f, val) => f.Q.setTargetAtTime(val, t, 0.015);
-            
+
             if (slopeType === "lr12") {
                 setQ(this.hpfStages[0], 0.5);
                 setQ(this.lpfStages[0], 0.5);
@@ -2069,13 +2157,13 @@
         updateLimiterHardware() {
             if (!this.ctx) return;
             let t = this.ctx.currentTime;
-            
-            if (muteState[this.chKey].limMute) { 
-                this.limiter.threshold.setTargetAtTime(0, t, 0.02); 
-                this.limiter.ratio.setTargetAtTime(1, t, 0.02); 
-                return; 
+
+            if (muteState[this.chKey].limMute) {
+                this.limiter.threshold.setTargetAtTime(0, t, 0.02);
+                this.limiter.ratio.setTargetAtTime(1, t, 0.02);
+                return;
             }
-            
+
             let tholdNode = document.getElementById(`lim-thold-${this.chKey}`);
             let atkNode = document.getElementById(`lim-atk-${this.chKey}`);
             let relNode = document.getElementById(`lim-rel-${this.chKey}`);
@@ -2086,11 +2174,11 @@
             let atkVal = atkNode ? parseFloat(atkNode.value) / 1000 : defaultAtk;
             let relVal = relNode ? parseFloat(relNode.value) / 1000 : defaultRel;
             let ratioVal = ratioNode ? parseFloat(ratioNode.value) : 20;
-            
+
             this.limiter.threshold.setTargetAtTime(tholdVal, t, 0.02);
-            this.limiter.attack.setTargetAtTime(atkVal, t, 0.02); 
-            this.limiter.release.setTargetAtTime(relVal, t, 0.02); 
-            this.limiter.ratio.setTargetAtTime(ratioVal, t, 0.02); 
+            this.limiter.attack.setTargetAtTime(atkVal, t, 0.02);
+            this.limiter.release.setTargetAtTime(relVal, t, 0.02);
+            this.limiter.ratio.setTargetAtTime(ratioVal, t, 0.02);
         }
 
         updateEQGains() {
@@ -2098,10 +2186,10 @@
             let t = this.ctx.currentTime;
 
             if (this.type === 'L') {
-                // CHANNEL L: KEMBALI KE VERSI LAMA
                 this.eqFilters.forEach((eq, idx) => {
-                    if (muteState.l.eq) { eq.gain.setTargetAtTime(0, t, 0.02); }
-                    else {
+                    if (muteState.l.eq) {
+                        eq.gain.setTargetAtTime(0, t, 0.02);
+                    } else {
                         let fInput = document.getElementById(`peq-f-l-${idx}`);
                         let gSlider = document.getElementById(`peq-g-l-${idx}`);
                         let qInput = document.getElementById(`peq-q-l-${idx}`);
@@ -2127,10 +2215,11 @@
                         }
                     });
                 }
+
+                this.rebuildSignalChainL();
                 return;
             }
 
-            // CHANNEL R: VERSI BARU
             this.eqFilters.forEach((eq, idx) => {
                 if (muteState.r.eq) {
                     eq.gain.setTargetAtTime(0, t, 0.015);
@@ -2160,7 +2249,6 @@
         togglePhase(isInverted) {
             if (!this.ctx) return;
             if (this.type === 'L') {
-                // CHANNEL L: KEMBALI KE VERSI LAMA
                 this.phaseNode.gain.setTargetAtTime(isInverted ? -1.0 : 1.0, this.ctx.currentTime, 0.01);
                 return;
             }
@@ -2178,7 +2266,7 @@
                     let fback = parseFloat(document.getElementById('echo-feedback-r').value) / 100;
                     let wetVol = parseFloat(document.getElementById('echo-wet-r').value) / 100;
                     this.echoFeedbackNode.gain.setTargetAtTime(fback, t, 0.02);
-                    this.echoWetNode.gain.setTargetAtTime(wetVol, t, 0.02); 
+                    this.echoWetNode.gain.setTargetAtTime(wetVol, t, 0.02);
                 } else {
                     this.echoFeedbackNode.gain.setTargetAtTime(0, t, 0.02);
                     this.echoWetNode.gain.setTargetAtTime(0, t, 0.02);
@@ -2196,7 +2284,8 @@
             const dampHz = parseFloat(document.getElementById('reverb-damp-r')?.value) || 4800;
             const wetVal = (parseFloat(document.getElementById('reverb-wet-r')?.value) || 0) / 100;
 
-            if (rebuildBuffer) {
+            // Hanya buat/perbarui buffer reverb jika Reverb sedang ON
+            if (muteState.r.reverb && (rebuildBuffer || !this.reverbConvolverNode.buffer)) {
                 this.updateReverbBuffer(mode, decaySec);
             }
 
@@ -2222,6 +2311,7 @@
     }
 
     function drawRealtimePEQCurve() {
+        if (document.hidden) return;
         const canvas = document.getElementById('peq-graph-l'); if (!canvas) return;
         const ctxRender = canvas.getContext('2d');
         const W = canvas.width; const H = canvas.height;
@@ -2238,26 +2328,28 @@
 
         if (audioCtx && audioCtx.state === 'running' && nodeL && nodeL.spectrumAnalyser) {
             const bufferLength = nodeL.spectrumAnalyser.frequencyBinCount;
-            const dataArray = new Uint8Array(bufferLength);
-            nodeL.spectrumAnalyser.getByteFrequencyData(dataArray);
+            if (!specBufL || specBufL.length !== bufferLength) {
+                specBufL = new Uint8Array(bufferLength);
+            }
+            nodeL.spectrumAnalyser.getByteFrequencyData(specBufL);
 
             const nyquist = audioCtx.sampleRate / 2;
             const freqPerBin = nyquist / bufferLength;
 
             ctxRender.beginPath();
-            ctxRender.fillStyle = 'rgba(0, 236, 255, 0.15)'; 
+            ctxRender.fillStyle = 'rgba(0, 236, 255, 0.15)';
             ctxRender.strokeStyle = 'rgba(0, 236, 255, 0.4)';
             ctxRender.lineWidth = 1;
-            
+
             let started = false;
             let lastX = 0;
-            
+
             for (let i = 0; i < bufferLength; i++) {
                 let freq = i * freqPerBin;
                 if (freq >= fMin && freq <= fMax) {
                     let x = (Math.log10(freq / fMin) / Math.log10(fMax / fMin)) * W;
-                    let y = H - (dataArray[i] / 255) * H; 
-                    
+                    let y = H - (specBufL[i] / 255) * H;
+
                     if (!started) {
                         ctxRender.moveTo(x, H);
                         started = true;
@@ -2276,7 +2368,7 @@
             }
         }
 
-        const Fs = audioCtx ? audioCtx.sampleRate : 44100; 
+        const Fs = audioCtx ? audioCtx.sampleRate : 44100;
         let activeBands = [];
 
         if (!muteState.l.eq) {
@@ -2284,17 +2376,17 @@
                 let fEl = document.getElementById(`peq-f-l-${i}`);
                 let gEl = document.getElementById(`peq-g-l-${i}`);
                 let qEl = document.getElementById(`peq-q-l-${i}`);
-                
+
                 if (fEl && gEl && qEl) {
                     let g = parseFloat(gEl.value) || 0;
                     if (g !== 0) {
                         let f = Math.max(parseFloat(fEl.value) || fMin, 1);
                         let q = Math.max(parseFloat(qEl.value) || 1.0, 0.1);
-                        
+
                         let w0 = 2 * Math.PI * f / Fs;
                         let alpha = Math.sin(w0) / (2 * q);
                         let A = Math.pow(10, g / 40);
-                        
+
                         activeBands.push({
                             b0: 1 + alpha * A, b1: -2 * Math.cos(w0), b2: 1 - alpha * A,
                             a0: 1 + alpha / A, a1: -2 * Math.cos(w0), a2: 1 - alpha / A
@@ -2305,34 +2397,35 @@
         }
 
         ctxRender.strokeStyle = '#00ecff'; ctxRender.lineWidth = 3; ctxRender.beginPath();
-        
+
         for (let px = 0; px < W; px++) {
             let logPerc = px / W;
             let currentFreq = fMin * Math.pow(fMax / fMin, logPerc);
             let totalGainDb = 0;
-            
+
             let w = 2 * Math.PI * currentFreq / Fs;
             let cosW = Math.cos(w);
             let cos2W = Math.cos(2 * w);
 
             activeBands.forEach(band => {
-                let num = (band.b0*band.b0 + band.b1*band.b1 + band.b2*band.b2) + 2*(band.b0*band.b1 + band.b1*band.b2)*cosW + 2*band.b0*band.b2*cos2W;
-                let den = (band.a0*band.a0 + band.a1*band.a1 + band.a2*band.a2) + 2*(band.a0*band.a1 + band.a1*band.a2)*cosW + 2*band.a0*band.a2*cos2W;
-                
+                let num = (band.b0 * band.b0 + band.b1 * band.b1 + band.b2 * band.b2) + 2 * (band.b0 * band.b1 + band.b1 * band.b2) * cosW + 2 * band.b0 * band.b2 * cos2W;
+                let den = (band.a0 * band.a0 + band.a1 * band.a1 + band.a2 * band.a2) + 2 * (band.a0 * band.a1 + band.a1 * band.a2) * cosW + 2 * band.a0 * band.a2 * cos2W;
+
                 let val = num / den;
-                if (val < 1e-10) val = 1e-10; 
+                if (val < 1e-10) val = 1e-10;
                 totalGainDb += 10 * Math.log10(val);
             });
 
-            let y = (H / 2) - (totalGainDb * (H / 34)); 
+            let y = (H / 2) - (totalGainDb * (H / 34));
             if (px === 0) ctxRender.moveTo(px, y); else ctxRender.lineTo(px, y);
         }
         ctxRender.stroke();
     }
 
     function initSystemAudio() {
-        if (audioCtx) return; 
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+        if (audioCtx) return;
+        // OPTIMASI UTAMA: gunakan latencyHint: 'playback' agar buffer lega saat layar mati / multitasking
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
         masterGainNode = audioCtx.createGain();
 
         micGainNode = audioCtx.createGain();
@@ -2347,13 +2440,17 @@
         nodeL = new DLMSChannelEngine(audioCtx, 'L');
         nodeR = new DLMSChannelEngine(audioCtx, 'R');
 
+        vuBufL = new Uint8Array(nodeL.analyser.frequencyBinCount);
+        vuBufR = new Uint8Array(nodeR.analyser.frequencyBinCount);
+        specBufL = new Uint8Array(nodeL.spectrumAnalyser.frequencyBinCount);
+
         masterGainNode.connect(splitter);
 
-        // CHANNEL L: KEMBALI KE GAIN SUM L+R 0.5 (VERSI LAMA)
+        // CHANNEL L: GAIN SUM L+R 0.5 (ASLI)
         const lowSumNode = audioCtx.createGain();
         lowSumNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
         splitter.connect(lowSumNode, 0);
-        splitter.connect(lowSumNode, 1); 
+        splitter.connect(lowSumNode, 1);
         lowSumNode.connect(nodeL.gainNode);
 
         routeRFromL = audioCtx.createGain();
@@ -2364,10 +2461,8 @@
         routeRFromR.connect(nodeR.gainNode);
         applyChannelRSource(currentSourceR);
 
-        // Channel L: analyser sudah terhubung seri sebelum limiter di dalam constructor (versi lama)
         nodeL.limiter.connect(merger, 0, 0);
 
-        // Channel R: VU Meter membaca output setelah limiter (secara paralel) tanpa memutus jalur ke merger
         nodeR.limiter.connect(nodeR.analyser);
         nodeR.limiter.connect(merger, 0, 1);
         merger.connect(audioCtx.destination);
@@ -2375,11 +2470,23 @@
         audioSource = audioCtx.createMediaElementSource(audioPlayer);
         audioSource.connect(masterGainNode);
 
+        setupMediaSessionAPI();
+
+        // Guard pemulihan AudioContext saat layar menyala lagi / kembali dari background
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && audioCtx && audioCtx.state === 'suspended' && !audioPlayer.paused) {
+                audioCtx.resume().catch(() => {});
+            }
+            if (!document.hidden && !globalRenderReqId) {
+                processRealtimeVUMeters();
+            }
+        });
+
         applyCurrentMode();
         syncAllHardwareSlidersToDSP();
         drawRealtimePEQCurve();
-        
-        if(!globalRenderReqId) {
+
+        if (!globalRenderReqId) {
             processRealtimeVUMeters();
         }
     }
@@ -2403,33 +2510,33 @@
     }
 
     function updateInternalGenerator() {
-        if (internalGenNode) { try { internalGenNode.stop(); } catch(e){} internalGenNode.disconnect(); internalGenNode = null; }
+        if (internalGenNode) { try { internalGenNode.stop(); } catch (e) {} internalGenNode.disconnect(); internalGenNode = null; }
         const genType = document.getElementById('gen-type').value; const freqRow = document.getElementById('sine-freq-row');
         if (genType === 'off') { freqRow.style.display = 'none'; return; }
-        
+
         if (audioCtx.state === 'suspended') { audioCtx.resume(); }
-        
-        if (genType === 'pink') { freqRow.style.display = 'none'; internalGenNode = createPinkNoiseNode(); } 
+
+        if (genType === 'pink') { freqRow.style.display = 'none'; internalGenNode = createPinkNoiseNode(); }
         else if (genType === 'sine') { freqRow.style.display = 'grid'; let freqVal = parseInt(document.getElementById('gen-sine-freq').value); internalGenNode = audioCtx.createOscillator(); internalGenNode.type = 'sine'; internalGenNode.frequency.setValueAtTime(freqVal, audioCtx.currentTime); }
         internalGenNode.connect(masterGainNode); internalGenNode.start();
     }
 
     function syncAllHardwareSlidersToDSP() {
-        if (!audioCtx || !nodeL || !nodeR) return; 
+        if (!audioCtx || !nodeL || !nodeR) return;
         let t = audioCtx.currentTime;
         let mg = parseFloat(document.getElementById('master-gain').value);
         masterGainNode.gain.setTargetAtTime(calculateGain(mg), t, 0.02);
-        
+
         let gl = parseFloat(document.getElementById('gain-l').value);
         nodeL.currentGainVal = calculateGain(gl);
-        if(!muteState.l.ch) nodeL.gainNode.gain.setTargetAtTime(nodeL.currentGainVal, t, 0.02);
+        if (!muteState.l.ch) nodeL.gainNode.gain.setTargetAtTime(nodeL.currentGainVal, t, 0.02);
         nodeL.updateCrossover(parseInt(document.getElementById('hpf-l').value), parseInt(document.getElementById('lpf-l').value), document.getElementById('slope-l').value);
         nodeL.updateLimiterHardware();
         nodeL.updateEQGains();
 
         let gr = parseFloat(document.getElementById('gain-r').value);
         nodeR.currentGainVal = calculateGain(gr);
-        if(!muteState.r.ch) nodeR.gainNode.gain.setTargetAtTime(nodeR.currentGainVal, t, 0.02);
+        if (!muteState.r.ch) nodeR.gainNode.gain.setTargetAtTime(nodeR.currentGainVal, t, 0.02);
         nodeR.togglePhase(muteState.r.phase);
 
         const delayValMs = parseFloat(document.getElementById('delay-r').value) || 0;
@@ -2438,21 +2545,21 @@
         }
         nodeR.updateCrossover(parseInt(document.getElementById('hpf-r').value), parseInt(document.getElementById('lpf-r').value), document.getElementById('slope-r').value);
         nodeR.updateEcho();
-        nodeR.updateReverb(true);
+        nodeR.updateReverb(muteState.r.reverb);
         nodeR.updateLimiterHardware();
         nodeR.updateEQGains();
     }
 
-    function dapatkanPresetLokalSemua() { 
+    function dapatkanPresetLokalSemua() {
         try {
-            const data = localStorage.getItem('ad_audio_dlms_local_presets'); 
-            return data ? JSON.parse(data) : {}; 
-        } catch(e) {
+            const data = localStorage.getItem('ad_audio_dlms_local_presets');
+            return data ? JSON.parse(data) : {};
+        } catch (e) {
             console.error("Local preset data corrupt, resetting...", e);
             return {};
         }
     }
-    
+
     function simpanPresetLokalSemua(presets) { localStorage.setItem('ad_audio_dlms_local_presets', JSON.stringify(presets)); }
 
     function perbaruiDaftarPresetLokal() {
@@ -2464,19 +2571,25 @@
     }
 
     function processRealtimeVUMeters() {
+        // Berhenti menggambar ketika layar mati / tab tersembunyi
+        if (document.hidden) {
+            globalRenderReqId = null;
+            return;
+        }
+
         if (!audioCtx || audioCtx.state !== 'running') {
-            if (globalRenderReqId) cancelAnimationFrame(globalRenderReqId);
             globalRenderReqId = requestAnimationFrame(processRealtimeVUMeters);
             return;
         }
 
-        const renderVU = (analyserNode, limiterNode, barId, textId, grBarId, grTextId, clipLedId) => {
-            let bufferLength = analyserNode.frequencyBinCount;
-            let dataArray = new Uint8Array(bufferLength);
+        const renderVU = (analyserNode, limiterNode, dataArray, barId, textId, grBarId, grTextId, clipLedId) => {
+            if (!dataArray || dataArray.length !== analyserNode.frequencyBinCount) {
+                dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+            }
             analyserNode.getByteTimeDomainData(dataArray);
 
             let maxVal = 0;
-            for (let i = 0; i < bufferLength; i++) {
+            for (let i = 0; i < dataArray.length; i++) {
                 let v = (dataArray[i] - 128) / 128;
                 if (Math.abs(v) > maxVal) maxVal = Math.abs(v);
             }
@@ -2487,7 +2600,7 @@
             const txtNode = document.getElementById(textId);
             const clipLed = document.getElementById(clipLedId);
             const barContainer = document.getElementById(barId);
-            
+
             let activeLeds = 0;
             if (barContainer) {
                 let leds = barContainer.querySelectorAll('.led');
@@ -2501,9 +2614,9 @@
                 txtNode.innerText = maxVal === 0 ? "-inf dB" : db.toFixed(1) + " dB";
                 if (activeLeds > 25 || db >= 0) {
                     txtNode.classList.add('clip');
-                    if(clipLed) {
+                    if (clipLed) {
                         clipLed.classList.add('active');
-                        if(clipTimers[clipLedId]) clearTimeout(clipTimers[clipLedId]);
+                        if (clipTimers[clipLedId]) clearTimeout(clipTimers[clipLedId]);
                         clipTimers[clipLedId] = setTimeout(() => {
                             clipLed.classList.remove('active');
                         }, 300);
@@ -2527,15 +2640,14 @@
             }
         };
 
-        if(nodeL) renderVU(nodeL.analyser, nodeL.limiter, 'vu-l', 'db-txt-l', 'vu-gr-l', 'gr-txt-l', 'clip-led-l');
-        if(nodeR) renderVU(nodeR.analyser, nodeR.limiter, 'vu-r', 'db-txt-r', 'vu-gr-r', 'gr-txt-r', 'clip-led-r');
+        if (nodeL) renderVU(nodeL.analyser, nodeL.limiter, vuBufL, 'vu-l', 'db-txt-l', 'vu-gr-l', 'gr-txt-l', 'clip-led-l');
+        if (nodeR) renderVU(nodeR.analyser, nodeR.limiter, vuBufR, 'vu-r', 'db-txt-r', 'vu-gr-r', 'gr-txt-r', 'clip-led-r');
 
         if (nodeL && nodeL.spectrumAnalyser) {
             drawRealtimePEQCurve();
         }
 
-        if (globalRenderReqId) cancelAnimationFrame(globalRenderReqId); 
-        globalRenderReqId = requestAnimationFrame(processRealtimeVUMeters);        
+        globalRenderReqId = requestAnimationFrame(processRealtimeVUMeters);
     }
 
     async function toggleMic() {
@@ -2546,7 +2658,7 @@
             try {
                 status.innerText = "Meminta izin mic/line-in...";
                 status.style.color = "var(--led-orange)";
-                
+
                 micStream = await navigator.mediaDevices.getUserMedia({
                     audio: {
                         echoCancellation: true,
@@ -2604,14 +2716,14 @@
         }
 
         document.querySelectorAll('.btn-src-r').forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function () {
                 const selectedSrc = this.getAttribute('data-src');
                 applyChannelRSource(selectedSrc);
             });
         });
 
         document.querySelectorAll('.btn-playmode').forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function () {
                 const selectedMode = this.getAttribute('data-playmode');
                 setPlaylistPlayMode(selectedMode);
             });
@@ -2636,7 +2748,7 @@
         });
 
         document.querySelectorAll('.btn-mode').forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function () {
                 document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('active'));
                 this.classList.add('active'); currentMode = this.getAttribute('data-mode'); applyCurrentMode();
             });
@@ -2651,55 +2763,55 @@
             });
         };
 
-        const updateCHL = () => { if(nodeL) nodeL.updateCrossover(parseInt(document.getElementById('hpf-l').value), parseInt(document.getElementById('lpf-l').value), document.getElementById('slope-l').value); };
+        const updateCHL = () => { if (nodeL) nodeL.updateCrossover(parseInt(document.getElementById('hpf-l').value), parseInt(document.getElementById('lpf-l').value), document.getElementById('slope-l').value); };
         setupBiDirectionalFilter('hpf-l', 'hpf-input-l', updateCHL); setupBiDirectionalFilter('lpf-l', 'lpf-input-l', updateCHL);
 
         document.getElementById('gain-l').addEventListener('input', (e) => {
             let v = parseFloat(e.target.value); document.getElementById('gain-disp-l').innerText = v.toFixed(1) + " dB";
-            if(nodeL) { nodeL.currentGainVal = calculateGain(v); if (!muteState.l.ch) nodeL.gainNode.gain.setTargetAtTime(nodeL.currentGainVal, audioCtx.currentTime, 0.02); }
+            if (nodeL) { nodeL.currentGainVal = calculateGain(v); if (!muteState.l.ch) nodeL.gainNode.gain.setTargetAtTime(nodeL.currentGainVal, audioCtx.currentTime, 0.02); }
         });
 
         document.getElementById('slope-l').addEventListener('change', updateCHL);
 
         const peqContainerL = document.getElementById('peq-sliders-l');
-        peqContainerL.addEventListener('input', function(e) {
-            if (!e.target || !e.target.classList.contains('peq-listener')) return; 
+        peqContainerL.addEventListener('input', function (e) {
+            if (!e.target || !e.target.classList.contains('peq-listener')) return;
             const idParts = e.target.id.split('-');
             const idx = parseInt(idParts[3]);
-            
-            if(idParts[1] === 'g') {
+
+            if (idParts[1] === 'g') {
                 let val = parseFloat(e.target.value);
                 document.getElementById(`peq-g-val-l-${idx}`).innerText = val.toFixed(1) + " dB";
             }
             if (nodeL) nodeL.updateEQGains();
-            drawRealtimePEQCurve(); 
+            drawRealtimePEQCurve();
         });
-        
-        peqContainerL.addEventListener('change', function(e) { 
+
+        peqContainerL.addEventListener('change', function () {
             if (nodeL) nodeL.updateEQGains();
             drawRealtimePEQCurve();
         });
 
-        document.getElementById('geq-sliders-l').addEventListener('input', function(e) {
+        document.getElementById('geq-sliders-l').addEventListener('input', function (e) {
             if (e.target && e.target.type === 'range') {
                 const idx = parseInt(e.target.dataset.idx);
                 const val = parseFloat(e.target.value);
-                
+
                 let disp = "";
-                if (val === 0) { disp = "0dB"; } 
-                else if (val > 0) { disp = "+" + val.toFixed(1) + "dB"; } 
+                if (val === 0) { disp = "0dB"; }
+                else if (val > 0) { disp = "+" + val.toFixed(1) + "dB"; }
                 else { disp = val.toFixed(1) + "dB"; }
-                
+
                 document.getElementById(`geq-val-l-${idx}`).innerText = disp;
                 if (nodeL) nodeL.updateEQGains();
             }
         });
 
-        document.getElementById('eq-sliders-r').addEventListener('input', function(e) {
+        document.getElementById('eq-sliders-r').addEventListener('input', function (e) {
             if (e.target && e.target.type === 'range') {
                 const idx = parseInt(e.target.dataset.idx);
                 const val = parseFloat(e.target.value);
-                
+
                 let disp = "";
                 if (val === 0) {
                     disp = "0dB";
@@ -2708,19 +2820,19 @@
                 } else {
                     disp = val.toFixed(1) + "dB";
                 }
-                
+
                 document.getElementById(`eq-val-r-${idx}`).innerText = disp;
                 if (nodeR) nodeR.updateEQGains();
             }
         });
 
-        const updateCHR = () => { if(nodeR) nodeR.updateCrossover(parseInt(document.getElementById('hpf-r').value), parseInt(document.getElementById('lpf-r').value), document.getElementById('slope-r').value); };
+        const updateCHR = () => { if (nodeR) nodeR.updateCrossover(parseInt(document.getElementById('hpf-r').value), parseInt(document.getElementById('lpf-r').value), document.getElementById('slope-r').value); };
         setupBiDirectionalFilter('hpf-r', 'hpf-input-r', updateCHR); setupBiDirectionalFilter('lpf-r', 'lpf-input-r', updateCHR);
         document.getElementById('slope-r').addEventListener('change', updateCHR);
 
         document.getElementById('gain-r').addEventListener('input', (e) => {
             let v = parseFloat(e.target.value); document.getElementById('gain-disp-r').innerText = v.toFixed(1) + " dB";
-            if(nodeR) { nodeR.currentGainVal = calculateGain(v); if (!muteState.r.ch) nodeR.gainNode.gain.setTargetAtTime(nodeR.currentGainVal, audioCtx.currentTime, 0.02); }
+            if (nodeR) { nodeR.currentGainVal = calculateGain(v); if (!muteState.r.ch) nodeR.gainNode.gain.setTargetAtTime(nodeR.currentGainVal, audioCtx.currentTime, 0.02); }
         });
 
         let prevDelayZero = true;
@@ -2743,10 +2855,10 @@
         });
 
         document.getElementById('echo-feedback-r').addEventListener('input', (e) => {
-            document.getElementById('echo-disp-r').innerText = e.target.value + " %"; if(nodeR) nodeR.updateEcho();
+            document.getElementById('echo-disp-r').innerText = e.target.value + " %"; if (nodeR) nodeR.updateEcho();
         });
         document.getElementById('echo-wet-r').addEventListener('input', (e) => {
-            document.getElementById('echo-wet-disp').innerText = e.target.value + " %"; if(nodeR) nodeR.updateEcho();
+            document.getElementById('echo-wet-disp').innerText = e.target.value + " %"; if (nodeR) nodeR.updateEcho();
         });
 
         // LISTENER MIDAS REVERB FX (CH R)
@@ -2756,7 +2868,7 @@
                 muteState.r.reverb = !muteState.r.reverb;
                 reverbToggleBtn.classList.toggle('active', muteState.r.reverb);
                 reverbToggleBtn.innerText = muteState.r.reverb ? 'ON' : 'OFF';
-                if (nodeR) nodeR.updateReverb(true);
+                if (nodeR) nodeR.updateReverb(muteState.r.reverb);
             });
         }
 
@@ -2786,23 +2898,23 @@
         ['l', 'r'].forEach(ch => {
             ['thold', 'atk', 'rel', 'ratio'].forEach(p => {
                 const el = document.getElementById(`lim-${p}-${ch}`);
-                if(el) {
+                if (el) {
                     el.addEventListener('input', (e) => {
                         let val = parseFloat(e.target.value);
                         let unit = p === 'thold' ? ' dB' : (p === 'ratio' ? ' : 1' : ' ms');
                         let dec = (p === 'thold' || p === 'ratio') ? 1 : 0;
                         document.getElementById(`lim-${p}-disp-${ch}`).innerText = val.toFixed(dec) + unit;
-                        if(ch === 'l' && nodeL) nodeL.updateLimiterHardware();
-                        if(ch === 'r' && nodeR) nodeR.updateLimiterHardware();
+                        if (ch === 'l' && nodeL) nodeL.updateLimiterHardware();
+                        if (ch === 'r' && nodeR) nodeR.updateLimiterHardware();
                     });
                 }
             });
         });
 
         const setupToggleButton = (btnId, stateObj, key, callback) => {
-            const btn = document.getElementById(btnId); if(!btn) return;
+            const btn = document.getElementById(btnId); if (!btn) return;
             btn.addEventListener('click', () => {
-                stateObj[key] = !stateObj[key]; btn.classList.toggle('active', stateObj[key]); if(callback) callback(stateObj[key]);
+                stateObj[key] = !stateObj[key]; btn.classList.toggle('active', stateObj[key]); if (callback) callback(stateObj[key]);
             });
         };
 
@@ -2812,8 +2924,8 @@
         setupToggleButton('mute-hpf-l', muteState.l, 'hpfMute', updateCHL);
         setupToggleButton('byp-lpf-l', muteState.l, 'lpfByp', updateCHL);
         setupToggleButton('mute-lpf-l', muteState.l, 'lpfMute', updateCHL);
-        setupToggleButton('mute-eq-l', muteState.l, 'eq', () => { if(nodeL) nodeL.updateEQGains(); drawRealtimePEQCurve(); });
-        setupToggleButton('mute-geq-l', muteState.l, 'geq', () => { if(nodeL) nodeL.updateEQGains(); }); 
+        setupToggleButton('mute-eq-l', muteState.l, 'eq', () => { if (nodeL) nodeL.updateEQGains(); drawRealtimePEQCurve(); });
+        setupToggleButton('mute-geq-l', muteState.l, 'geq', () => { if (nodeL) nodeL.updateEQGains(); });
         setupToggleButton('lim-mute-l', muteState.l, 'limMute', () => nodeL && nodeL.updateLimiterHardware());
 
         setupToggleButton('mute-ch-r', muteState.r, 'ch', (m) => nodeR && nodeR.setMute(m));
@@ -2936,7 +3048,7 @@
             const nama = prompt("Masukkan nama preset baru:");
             if (!nama || !nama.trim()) return;
             const presets = dapatkanPresetLokalSemua();
-            
+
             const peqLData = peqDefaultsL.map((_, idx) => ({
                 f: parseFloat(document.getElementById(`peq-f-l-${idx}`)?.value || 0),
                 g: parseFloat(document.getElementById(`peq-g-l-${idx}`)?.value || 0),
@@ -2956,7 +3068,7 @@
                     lpf: document.getElementById('lpf-l').value,
                     slope: document.getElementById('slope-l').value,
                     peq: peqLData,
-                    geq: geqLData, 
+                    geq: geqLData,
                     limThold: document.getElementById('lim-thold-l').value,
                     limAtk: document.getElementById('lim-atk-l').value,
                     limRel: document.getElementById('lim-rel-l').value,
@@ -3023,7 +3135,7 @@
                 document.getElementById('lpf-l').value = data.l.lpf;
                 document.getElementById('lpf-input-l').value = data.l.lpf;
                 document.getElementById('slope-l').value = data.l.slope;
-                
+
                 if (data.l.peq) {
                     data.l.peq.forEach((p, idx) => {
                         if (document.getElementById(`peq-f-l-${idx}`)) document.getElementById(`peq-f-l-${idx}`).value = p.f;
@@ -3034,7 +3146,7 @@
                         if (document.getElementById(`peq-q-l-${idx}`)) document.getElementById(`peq-q-l-${idx}`).value = p.q;
                     });
                 }
-                
+
                 if (data.l.geq) {
                     data.l.geq.forEach((g, idx) => {
                         if (document.getElementById(`geq-l-${idx}`)) {
@@ -3075,7 +3187,6 @@
                 document.getElementById('echo-wet-r').value = data.r.echoWet;
                 document.getElementById('echo-wet-disp').innerText = data.r.echoWet + " %";
 
-                // Restore Midas Reverb
                 muteState.r.reverb = Boolean(data.r.reverbOn);
                 const rBtn = document.getElementById('btn-reverb-toggle-r');
                 if (rBtn) {
@@ -3145,7 +3256,7 @@
     document.getElementById('btn-start-engine').addEventListener('click', () => {
         initSystemAudio();
         if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume();
+            audioCtx.resume().catch(() => {});
         }
         document.getElementById('init-audio-overlay').style.display = 'none';
         document.getElementById('main-app').style.filter = 'none';
