@@ -1212,7 +1212,12 @@
     let vuBufR = null;
     let specBufL = null;
 
+    // Cache elemen LED VU/GR meter agar tidak query DOM setiap frame
+    const vuLedCache = {};
+
     const calculateGain = (db) => Math.pow(10, db / 20);
+    // Konversi Q linear -> satuan dB khusus BiquadFilterNode highpass / lowpass di Web Audio API
+    const qDb = (qLin) => 20 * Math.log10(qLin);
 
     // GENERATOR IMPULSE RESPONSE REVERB ALA MIXER MIDAS (HALL / PLATE / ROOM / VINTAGE)
     function createMidasImpulseResponse(ctx, mode, decaySec) {
@@ -1345,6 +1350,7 @@
             if (i < 18) led.classList.add('green'); else if (i < 25) led.classList.add('yellow'); else led.classList.add('red');
             vuBarL.appendChild(led);
         }
+        vuLedCache['vu-l'] = Array.from(vuBarL.querySelectorAll('.led'));
 
         const eqContainerL = document.getElementById('peq-sliders-l');
         eqContainerL.innerHTML = '';
@@ -1396,6 +1402,7 @@
             if (i < 18) led.classList.add('green'); else if (i < 25) led.classList.add('yellow'); else led.classList.add('red');
             vuBarR.appendChild(led);
         }
+        vuLedCache['vu-r'] = Array.from(vuBarR.querySelectorAll('.led'));
 
         const eqContainerR = document.getElementById('eq-sliders-r');
         eqContainerR.innerHTML = '';
@@ -1418,6 +1425,7 @@
                 led.classList.add('led', 'red');
                 vuGrL.appendChild(led);
             }
+            vuLedCache['vu-gr-l'] = Array.from(vuGrL.querySelectorAll('.led'));
         }
         const vuGrR = document.getElementById('vu-gr-r');
         if (vuGrR) {
@@ -1427,6 +1435,7 @@
                 led.classList.add('led', 'red');
                 vuGrR.appendChild(led);
             }
+            vuLedCache['vu-gr-r'] = Array.from(vuGrR.querySelectorAll('.led'));
         }
 
         enforceZeroTimeDelayDefault();
@@ -1694,6 +1703,9 @@
 
             this.gainNode = this.ctx.createGain();
             this.phaseNode = this.ctx.createGain();
+            this.outputNode = this.ctx.createGain(); // Node akhir tetap (untuk true bypass limiter)
+            this.filterMuteNode = this.ctx.createGain(); // Mute filter murni via GainNode
+            this.filterMuteNode.gain.value = 1.0;
             this.currentGainVal = 1.0;
 
             this.delayNode = null;
@@ -1716,16 +1728,19 @@
             this.modeFilter.type = "peaking";
 
             if (this.type === 'L') {
-                // CHANNEL L: KARAKTER SUARA 100% ASLI + BYPASS FILTER FLAT (0 dB) UNTUK HEMAT CPU
-                this.hpf1 = this.ctx.createBiquadFilter(); this.hpf1.type = 'allpass';
-                this.hpf2 = this.ctx.createBiquadFilter(); this.hpf2.type = 'allpass';
-                this.hpf3 = this.ctx.createBiquadFilter(); this.hpf3.type = 'allpass';
-                this.hpf4 = this.ctx.createBiquadFilter(); this.hpf4.type = 'allpass';
+                // CHANNEL L: TRUE BYPASS FILTER & LIMITER (TANPA ALLPASS SERI)
+                this.hpf1 = this.ctx.createBiquadFilter(); this.hpf1.type = 'highpass';
+                this.hpf2 = this.ctx.createBiquadFilter(); this.hpf2.type = 'highpass';
+                this.hpf3 = this.ctx.createBiquadFilter(); this.hpf3.type = 'highpass';
+                this.hpf4 = this.ctx.createBiquadFilter(); this.hpf4.type = 'highpass';
 
-                this.lpf1 = this.ctx.createBiquadFilter(); this.lpf1.type = 'allpass';
-                this.lpf2 = this.ctx.createBiquadFilter(); this.lpf2.type = 'allpass';
-                this.lpf3 = this.ctx.createBiquadFilter(); this.lpf3.type = 'allpass';
-                this.lpf4 = this.ctx.createBiquadFilter(); this.lpf4.type = 'allpass';
+                this.lpf1 = this.ctx.createBiquadFilter(); this.lpf1.type = 'lowpass';
+                this.lpf2 = this.ctx.createBiquadFilter(); this.lpf2.type = 'lowpass';
+                this.lpf3 = this.ctx.createBiquadFilter(); this.lpf3.type = 'lowpass';
+                this.lpf4 = this.ctx.createBiquadFilter(); this.lpf4.type = 'lowpass';
+
+                this.hpfStages = [this.hpf1, this.hpf2, this.hpf3, this.hpf4];
+                this.lpfStages = [this.lpf1, this.lpf2, this.lpf3, this.lpf4];
 
                 this.eqFilters = [];
                 this.geqFiltersL = [];
@@ -1751,12 +1766,12 @@
                 this.spectrumAnalyser.smoothingTimeConstant = 0.85;
 
                 this.gainNode.connect(this.phaseNode);
-                this.phaseNode.connect(this.spectrumAnalyser);
+                this.outputNode.connect(this.analyser);
 
                 this.lastLChainSignature = '';
                 this.rebuildSignalChainL();
             } else {
-                // CHANNEL R: ZERO-RINGING DSP, ECHO, & MIDAS REVERB
+                // CHANNEL R: ZERO-RINGING DSP, TRUE BYPASS LIMITER, ECHO, & MIDAS REVERB
                 this.phaseNode.gain.value = 1.0;
 
                 this.delayNode = this.ctx.createDelay(1.0);
@@ -1803,9 +1818,6 @@
                 ];
                 this.lpfStages.forEach(f => { f.type = 'lowpass'; });
 
-                this.filterMuteNode = this.ctx.createGain();
-                this.filterMuteNode.gain.value = 1.0;
-
                 this.eqFilters = [];
                 this.geqFiltersL = [];
 
@@ -1825,15 +1837,19 @@
                 this.analyser = this.ctx.createAnalyser();
                 this.analyser.fftSize = 64;
 
-                // spectrumAnalyser Channel R dihapus karena tidak dipakai oleh UI manapun
+                this.outputNode.connect(this.analyser);
 
                 this.rebuildSignalChain();
             }
         }
 
-        // Bypass band PEQ & GEQ Channel L yang 0 dB / di-bypass agar menghemat hingga 35 filter saat flat
+        // TRUE BYPASS: lewati modeFilter, crossover (tanpa allpass), PEQ/GEQ 0 dB, dan limiter saat bypass
         rebuildSignalChainL() {
             if (!this.ctx || this.type !== 'L') return;
+
+            const slopeEl = document.getElementById('slope-l');
+            const slopeType = slopeEl ? slopeEl.value : 'lr24';
+            const stageCount = slopeType.includes('48') ? 4 : (slopeType.includes('24') ? 2 : 1);
 
             const activePeqIdx = [];
             if (!muteState.l.eq) {
@@ -1853,7 +1869,7 @@
                 }
             }
 
-            const sig = `${activePeqIdx.join(',')}|${activeGeqIdx.join(',')}`;
+            const sig = `${currentMode}|${muteState.l.hpfByp}|${muteState.l.lpfByp}|${slopeType}|${muteState.l.limMute}|${activePeqIdx.join(',')}|${activeGeqIdx.join(',')}`;
             if (sig === this.lastLChainSignature) return;
             this.lastLChainSignature = sig;
 
@@ -1864,21 +1880,37 @@
 
             safeDisconnect(this.phaseNode);
             safeDisconnect(this.modeFilter);
-            safeDisconnect(this.hpf1); safeDisconnect(this.hpf2); safeDisconnect(this.hpf3); safeDisconnect(this.hpf4);
-            safeDisconnect(this.lpf1); safeDisconnect(this.lpf2); safeDisconnect(this.lpf3); safeDisconnect(this.lpf4);
+            this.hpfStages.forEach(safeDisconnect);
+            this.lpfStages.forEach(safeDisconnect);
+            safeDisconnect(this.filterMuteNode);
             this.eqFilters.forEach(safeDisconnect);
             this.geqFiltersL.forEach(safeDisconnect);
-            safeDisconnect(this.analyser);
+            safeDisconnect(this.limiter);
 
             this.phaseNode.connect(this.spectrumAnalyser);
-            this.phaseNode.connect(this.modeFilter);
+            let lastNode = this.phaseNode;
 
-            this.modeFilter.connect(this.hpf1); this.hpf1.connect(this.hpf2);
-            this.hpf2.connect(this.hpf3); this.hpf3.connect(this.hpf4);
-            this.hpf4.connect(this.lpf1); this.lpf1.connect(this.lpf2);
-            this.lpf2.connect(this.lpf3); this.lpf3.connect(this.lpf4);
+            if (currentMode !== 'off') {
+                lastNode.connect(this.modeFilter);
+                lastNode = this.modeFilter;
+            }
 
-            let lastNode = this.lpf4;
+            if (!muteState.l.hpfByp) {
+                for (let i = 0; i < stageCount; i++) {
+                    lastNode.connect(this.hpfStages[i]);
+                    lastNode = this.hpfStages[i];
+                }
+            }
+
+            if (!muteState.l.lpfByp) {
+                for (let i = 0; i < stageCount; i++) {
+                    lastNode.connect(this.lpfStages[i]);
+                    lastNode = this.lpfStages[i];
+                }
+            }
+
+            lastNode.connect(this.filterMuteNode);
+            lastNode = this.filterMuteNode;
 
             for (const i of activePeqIdx) {
                 lastNode.connect(this.eqFilters[i]);
@@ -1890,8 +1922,12 @@
                 lastNode = this.geqFiltersL[i];
             }
 
-            lastNode.connect(this.analyser);
-            this.analyser.connect(this.limiter);
+            if (!muteState.l.limMute) {
+                lastNode.connect(this.limiter);
+                this.limiter.connect(this.outputNode);
+            } else {
+                lastNode.connect(this.outputNode);
+            }
         }
 
         updateReverbBuffer(mode, decaySec) {
@@ -1931,6 +1967,7 @@
             this.lpfStages.forEach(safeDisconnect);
             safeDisconnect(this.filterMuteNode);
             this.eqFilters.forEach(safeDisconnect);
+            safeDisconnect(this.limiter);
 
             this.gainNode.connect(this.phaseNode);
 
@@ -2004,7 +2041,13 @@
                 });
             }
 
-            cursor.connect(this.limiter);
+            // TRUE BYPASS LIMITER CH R
+            if (!muteState.r.limMute) {
+                cursor.connect(this.limiter);
+                this.limiter.connect(this.outputNode);
+            } else {
+                cursor.connect(this.outputNode);
+            }
         }
 
         applyDspMode(mode) {
@@ -2023,7 +2066,7 @@
                 if (mode === "lowcut") {
                     this.modeFilter.type = "highpass";
                     this.modeFilter.frequency.linearRampToValueAtTime(40, t + 0.02);
-                    this.modeFilter.Q.linearRampToValueAtTime(0.707, t + 0.02);
+                    this.modeFilter.Q.linearRampToValueAtTime(qDb(0.7071), t + 0.02);
                 } else if (mode === "superbass") {
                     this.modeFilter.type = "peaking";
                     this.modeFilter.frequency.linearRampToValueAtTime(60, t + 0.02);
@@ -2035,13 +2078,14 @@
                     this.modeFilter.gain.linearRampToValueAtTime(0, t + 0.02);
                     this.modeFilter.Q.linearRampToValueAtTime(1.0, t + 0.02);
                 }
+                this.rebuildSignalChainL();
                 return;
             }
 
             if (mode === "lowcut") {
                 this.modeFilter.type = "highpass";
                 this.modeFilter.frequency.setValueAtTime(40, t);
-                this.modeFilter.Q.setValueAtTime(0.7071, t);
+                this.modeFilter.Q.setValueAtTime(qDb(0.7071), t);
             } else {
                 this.modeFilter.type = "peaking";
                 this.modeFilter.frequency.setValueAtTime(1000, t);
@@ -2054,64 +2098,7 @@
 
         updateCrossover(hpfVal, lpfVal, slopeType) {
             if (!this.ctx || !muteState) return;
-            let t = this.ctx.currentTime;
-
-            if (this.type === 'L') {
-                if (muteState.l.hpfMute) {
-                    [this.hpf1, this.hpf2, this.hpf3, this.hpf4].forEach(f => {
-                        f.type = 'lowpass';
-                        f.frequency.setTargetAtTime(0, t, 0.02);
-                    });
-                } else if (muteState.l.hpfByp) {
-                    [this.hpf1, this.hpf2, this.hpf3, this.hpf4].forEach(f => f.type = 'allpass');
-                } else {
-                    this.hpf1.type = 'highpass'; this.hpf1.frequency.setTargetAtTime(hpfVal, t, 0.02);
-                    this.hpf2.type = (slopeType.includes("24") || slopeType.includes("48")) ? 'highpass' : 'allpass';
-                    this.hpf2.frequency.setTargetAtTime(hpfVal, t, 0.02);
-                    this.hpf3.type = slopeType.includes("48") ? 'highpass' : 'allpass';
-                    this.hpf3.frequency.setTargetAtTime(hpfVal, t, 0.02);
-                    this.hpf4.type = slopeType.includes("48") ? 'highpass' : 'allpass';
-                    this.hpf4.frequency.setTargetAtTime(hpfVal, t, 0.02);
-                }
-
-                if (muteState.l.lpfMute) {
-                    [this.lpf1, this.lpf2, this.lpf3, this.lpf4].forEach(f => {
-                        f.type = 'lowpass';
-                        f.frequency.setTargetAtTime(0, t, 0.02);
-                    });
-                } else if (muteState.l.lpfByp) {
-                    [this.lpf1, this.lpf2, this.lpf3, this.lpf4].forEach(f => f.type = 'allpass');
-                } else {
-                    this.lpf1.type = 'lowpass'; this.lpf1.frequency.setTargetAtTime(lpfVal, t, 0.02);
-                    this.lpf2.type = (slopeType.includes("24") || slopeType.includes("48")) ? 'lowpass' : 'allpass';
-                    this.lpf2.frequency.setTargetAtTime(lpfVal, t, 0.02);
-                    this.lpf3.type = slopeType.includes("48") ? 'lowpass' : 'allpass';
-                    this.lpf3.frequency.setTargetAtTime(lpfVal, t, 0.02);
-                    this.lpf4.type = slopeType.includes("48") ? 'lowpass' : 'allpass';
-                    this.lpf4.frequency.setTargetAtTime(lpfVal, t, 0.02);
-                }
-
-                const setQ = (f, val) => f.Q.setTargetAtTime(val, t, 0.02);
-
-                if (slopeType === "lr12" || slopeType === "bw12") {
-                    setQ(this.hpf1, 0.707); setQ(this.lpf1, 0.707);
-                } else if (slopeType === "lr24") {
-                    setQ(this.hpf1, 0.707); setQ(this.hpf2, 0.707);
-                    setQ(this.lpf1, 0.707); setQ(this.lpf2, 0.707);
-                } else if (slopeType === "bw24") {
-                    setQ(this.hpf1, 0.541); setQ(this.hpf2, 1.306);
-                    setQ(this.lpf1, 0.541); setQ(this.lpf2, 1.306);
-                } else if (slopeType === "lr48") {
-                    [this.hpf1, this.hpf3, this.lpf1, this.lpf3].forEach(f => setQ(f, 0.541));
-                    [this.hpf2, this.hpf4, this.lpf2, this.lpf4].forEach(f => setQ(f, 1.306));
-                } else if (slopeType === "bw48") {
-                    [this.hpf1, this.lpf1].forEach(f => setQ(f, 0.51));
-                    [this.hpf2, this.lpf2].forEach(f => setQ(f, 0.601));
-                    [this.hpf3, this.lpf3].forEach(f => setQ(f, 0.9));
-                    [this.hpf4, this.lpf4].forEach(f => setQ(f, 2.56));
-                }
-                return;
-            }
+            const t = this.ctx.currentTime;
 
             const isFilterMuted = muteState[this.chKey].hpfMute || muteState[this.chKey].lpfMute;
             this.filterMuteNode.gain.setTargetAtTime(isFilterMuted ? 0.0 : 1.0, t, 0.015);
@@ -2125,7 +2112,8 @@
                 f.frequency.setTargetAtTime(lpfVal, t, 0.015);
             });
 
-            const setQ = (f, val) => f.Q.setTargetAtTime(val, t, 0.015);
+            // Web Audio API highpass/lowpass memakai satuan dB untuk Q
+            const setQ = (f, qLinear) => f.Q.setTargetAtTime(qDb(qLinear), t, 0.015);
 
             if (slopeType === "lr12") {
                 setQ(this.hpfStages[0], 0.5);
@@ -2151,7 +2139,11 @@
                 setQ(this.lpfStages[2], 0.9000); setQ(this.lpfStages[3], 2.5629);
             }
 
-            this.rebuildSignalChain();
+            if (this.type === 'L') {
+                this.rebuildSignalChainL();
+            } else {
+                this.rebuildSignalChain();
+            }
         }
 
         updateLimiterHardware() {
@@ -2161,6 +2153,8 @@
             if (muteState[this.chKey].limMute) {
                 this.limiter.threshold.setTargetAtTime(0, t, 0.02);
                 this.limiter.ratio.setTargetAtTime(1, t, 0.02);
+                if (this.type === 'L') this.rebuildSignalChainL();
+                else this.rebuildSignalChain();
                 return;
             }
 
@@ -2179,6 +2173,9 @@
             this.limiter.attack.setTargetAtTime(atkVal, t, 0.02);
             this.limiter.release.setTargetAtTime(relVal, t, 0.02);
             this.limiter.ratio.setTargetAtTime(ratioVal, t, 0.02);
+
+            if (this.type === 'L') this.rebuildSignalChainL();
+            else this.rebuildSignalChain();
         }
 
         updateEQGains() {
@@ -2461,10 +2458,9 @@
         routeRFromR.connect(nodeR.gainNode);
         applyChannelRSource(currentSourceR);
 
-        nodeL.limiter.connect(merger, 0, 0);
-
-        nodeR.limiter.connect(nodeR.analyser);
-        nodeR.limiter.connect(merger, 0, 1);
+        // Hubungkan outputNode (bukan limiter langsung) agar true bypass limiter berfungsi penuh
+        nodeL.outputNode.connect(merger, 0, 0);
+        nodeR.outputNode.connect(merger, 0, 1);
         merger.connect(audioCtx.destination);
 
         audioSource = audioCtx.createMediaElementSource(audioPlayer);
@@ -2582,7 +2578,7 @@
             return;
         }
 
-        const renderVU = (analyserNode, limiterNode, dataArray, barId, textId, grBarId, grTextId, clipLedId) => {
+        const renderVU = (analyserNode, limiterNode, isLimBypassed, dataArray, barId, textId, grBarId, grTextId, clipLedId) => {
             if (!dataArray || dataArray.length !== analyserNode.frequencyBinCount) {
                 dataArray = new Uint8Array(analyserNode.frequencyBinCount);
             }
@@ -2599,15 +2595,14 @@
 
             const txtNode = document.getElementById(textId);
             const clipLed = document.getElementById(clipLedId);
-            const barContainer = document.getElementById(barId);
+            const leds = vuLedCache[barId] || [];
 
             let activeLeds = 0;
-            if (barContainer) {
-                let leds = barContainer.querySelectorAll('.led');
+            if (leds.length > 0) {
                 activeLeds = Math.round(((db + 40) / 43) * leds.length);
-                leds.forEach((led, index) => {
-                    if (index < activeLeds) led.classList.add('active'); else led.classList.remove('active');
-                });
+                for (let index = 0; index < leds.length; index++) {
+                    leds[index].classList.toggle('active', index < activeLeds);
+                }
             }
 
             if (txtNode) {
@@ -2626,22 +2621,21 @@
                 }
             }
 
-            let gr = limiterNode.reduction;
+            let gr = isLimBypassed ? 0 : limiterNode.reduction;
             const grTxtNode = document.getElementById(grTextId);
             if (grTxtNode) grTxtNode.innerText = gr.toFixed(1) + " dB";
 
-            const grBarContainer = document.getElementById(grBarId);
-            if (grBarContainer) {
-                let leds = grBarContainer.querySelectorAll('.led');
-                let activeLedsGr = Math.round((Math.abs(gr) / 20) * leds.length);
-                leds.forEach((led, index) => {
-                    if (index < activeLedsGr) led.classList.add('active'); else led.classList.remove('active');
-                });
+            const grLeds = vuLedCache[grBarId] || [];
+            if (grLeds.length > 0) {
+                let activeLedsGr = Math.round((Math.abs(gr) / 20) * grLeds.length);
+                for (let index = 0; index < grLeds.length; index++) {
+                    grLeds[index].classList.toggle('active', index < activeLedsGr);
+                }
             }
         };
 
-        if (nodeL) renderVU(nodeL.analyser, nodeL.limiter, vuBufL, 'vu-l', 'db-txt-l', 'vu-gr-l', 'gr-txt-l', 'clip-led-l');
-        if (nodeR) renderVU(nodeR.analyser, nodeR.limiter, vuBufR, 'vu-r', 'db-txt-r', 'vu-gr-r', 'gr-txt-r', 'clip-led-r');
+        if (nodeL) renderVU(nodeL.analyser, nodeL.limiter, muteState.l.limMute, vuBufL, 'vu-l', 'db-txt-l', 'vu-gr-l', 'gr-txt-l', 'clip-led-l');
+        if (nodeR) renderVU(nodeR.analyser, nodeR.limiter, muteState.r.limMute, vuBufR, 'vu-r', 'db-txt-r', 'vu-gr-r', 'gr-txt-r', 'clip-led-r');
 
         if (nodeL && nodeL.spectrumAnalyser) {
             drawRealtimePEQCurve();
@@ -2659,12 +2653,13 @@
                 status.innerText = "Meminta izin mic/line-in...";
                 status.style.color = "var(--led-orange)";
 
+                // Mode musik murni (tanpa echoCancellation / noiseSuppression / mono downmix)
                 micStream = await navigator.mediaDevices.getUserMedia({
                     audio: {
-                        echoCancellation: true,
-                        noiseSuppression: true,
+                        echoCancellation: false,
+                        noiseSuppression: false,
                         autoGainControl: false,
-                        channelCount: 1,
+                        channelCount: { ideal: 2 },
                         latency: 0
                     }
                 });
